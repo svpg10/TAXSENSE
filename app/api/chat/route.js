@@ -1,6 +1,6 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
-// Initialize the Google AI Studio SDK
+
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
   httpOptions: {
