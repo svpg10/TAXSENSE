@@ -4,8 +4,7 @@ import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
 import dotenv from 'dotenv';
 import multer from 'multer';
-import * as pdfParseModule from 'pdf-parse';
-const pdfParse = ((pdfParseModule as any).default || pdfParseModule) as any;
+import { PDFParse } from 'pdf-parse';
 
 dotenv.config();
 
@@ -171,11 +170,93 @@ async function startServer() {
         res.status(400).json({ error: 'No file uploaded.' });
         return;
       }
-      const pdfData = await pdfParse(req.file.buffer);
-      res.json({ text: pdfData.text });
+
+      let text = '';
+      try {
+        const parser = new PDFParse({ data: req.file.buffer });
+        const pdfData = await parser.getText();
+        text = pdfData.text || '';
+      } catch (parseError) {
+        console.warn('Local PDFParse failed, trying Gemini API fallback:', parseError);
+      }
+
+      // If local extraction resulted in no text, empty, or too short, use Gemini as an OCR fallback
+      if (!text || text.trim().length < 50) {
+        console.log('Falling back to Gemini to extract text from PDF...');
+        const response = await generateContentWithRetryAndFallback({
+          contents: [
+            {
+              inlineData: {
+                data: req.file.buffer.toString('base64'),
+                mimeType: 'application/pdf'
+              }
+            },
+            'Please extract and transcribe all the visible text from this document as plain text. Do not summarize or explain, output the full raw text content of the Form 16 document.'
+          ]
+        });
+        text = response.text || '';
+      }
+
+      if (!text || text.trim().length === 0) {
+        throw new Error('Could not extract any text from the PDF.');
+      }
+
+      res.json({ text });
     } catch (error: any) {
       console.error('PDF parsing failed:', error);
       res.status(422).json({ error: 'Could not read PDF. Try copying and pasting the text instead.' });
+    }
+  });
+
+  // API: Extract Portfolio Capital Gains Information
+  app.post('/api/parse-portfolio', async (req, res) => {
+    try {
+      const { text, filename } = req.body;
+      if (!text || typeof text !== 'string') {
+        res.status(400).json({ error: 'File content is required.' });
+        return;
+      }
+
+      console.log(`Parsing portfolio ledger via Gemini: ${filename || 'unknown'}`);
+      const prompt = `You are an expert Indian tax assistant. We have a CSV/text capital gains statement of stock/mutual fund transactions.
+Analyze the following text content of the ledger and calculate the total Short-Term Capital Gains (STCG) and total Long-Term Capital Gains (LTCG).
+If there are individual transactions, sum them up. If there is a summary section (e.g. "STCG Total", "Realized LTCG", "Short Term", "Long Term"), use those values.
+Note: STCG applies to short term gains, LTCG to long term. Round values to nearest integer.
+Return ONLY a JSON object with this exact structure:
+{
+  "stcg": number,
+  "ltcg": number,
+  "confidence": number (0 to 1),
+  "explanation": "brief description of how you extracted the values"
+}
+
+Ledger content:
+${text.slice(0, 15000)}
+`;
+
+      const response = await generateContentWithRetryAndFallback({
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              stcg: { type: Type.INTEGER },
+              ltcg: { type: Type.INTEGER },
+              confidence: { type: Type.NUMBER },
+              explanation: { type: Type.STRING }
+            },
+            required: ['stcg', 'ltcg']
+          }
+        }
+      });
+
+      const responseText = response.text?.trim() || '{}';
+      const result = JSON.parse(responseText);
+      res.json(result);
+    } catch (err: any) {
+      console.error('Gemini portfolio parsing failed:', err);
+      res.status(500).json({ error: err.message || 'Failed to parse ledger via Gemini.' });
     }
   });
 

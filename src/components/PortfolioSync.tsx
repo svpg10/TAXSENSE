@@ -34,6 +34,7 @@ export const PortfolioSync: React.FC = () => {
   const [syncSource, setSyncSource] = useState<string | null>(null);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [isDemoActive, setIsDemoActive] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const stcgValue = incomeProfile.stcg || 0;
@@ -64,15 +65,192 @@ export const PortfolioSync: React.FC = () => {
     parsePortfolioFile(file);
   };
 
-  const parsePortfolioFile = (file: File) => {
+  const parseRobustFloat = (val: any): number => {
+    if (val === null || val === undefined) return 0;
+    const cleaned = String(val).replace(/[^0-9.-]/g, '');
+    const parsed = parseFloat(cleaned);
+    return isNaN(parsed) ? 0 : parsed;
+  };
+
+  const scoreRow = (cols: string[]): {
+    score: number;
+    stcgIndex: number;
+    ltcgIndex: number;
+    gainIndex: number;
+    typeIndex: number;
+  } => {
+    let score = 0;
+    let stcgIndex = -1;
+    let ltcgIndex = -1;
+    let gainIndex = -1;
+    let typeIndex = -1;
+
+    cols.forEach((col, idx) => {
+      const s = String(col || '').trim().toLowerCase();
+      if (!s) return;
+
+      // Exact strong matches get highest weight
+      if (s === 'stcg' || s === 'stcg (rs.)' || s === 'stcg(rs)' || s === 'stcg_amount' || s === 'stcg amount' || s === 'short term capital gain' || s === 'short term capital gains' || s === 'short_term_gain' || s === 'short term gain' || s === 'short-term gain') {
+        stcgIndex = idx;
+        score += 100;
+      } else if (s.includes('stcg') || s.includes('short term') || s.includes('short-term') || s === 'short' || s.includes('short_term') || s.includes('shortterm')) {
+        if (stcgIndex === -1) {
+          stcgIndex = idx;
+          score += 50;
+        }
+      }
+
+      if (s === 'ltcg' || s === 'ltcg (rs.)' || s === 'ltcg(rs)' || s === 'ltcg_amount' || s === 'ltcg amount' || s === 'long term capital gain' || s === 'long term capital gains' || s === 'long_term_gain' || s === 'long term gain' || s === 'long-term gain') {
+        ltcgIndex = idx;
+        score += 100;
+      } else if (s.includes('ltcg') || s.includes('long term') || s.includes('long-term') || s === 'long' || s.includes('long_term') || s.includes('longterm')) {
+        if (ltcgIndex === -1) {
+          ltcgIndex = idx;
+          score += 50;
+        }
+      }
+
+      if (s === 'realized p&l' || s === 'realised p&l' || s === 'realized gain' || s === 'realised gain' || s === 'p&l' || s === 'pnl' || s === 'gain/loss' || s === 'gains' || s === 'profit' || s === 'p & l' || s === 'net realized' || s === 'realized_pnl' || s === 'realised_pnl' || s === 'realized pnl' || s === 'realised pnl') {
+        gainIndex = idx;
+        score += 40;
+      } else if (s.includes('gain') || s.includes('profit') || s.includes('p&l') || s.includes('pnl') || s.includes('realised') || s.includes('realized') || s.includes('amount')) {
+        if (gainIndex === -1) {
+          gainIndex = idx;
+          score += 20;
+        }
+      }
+
+      if (s === 'type' || s === 'term' || s === 'holding' || s === 'duration' || s === 'class' || s === 'category') {
+        typeIndex = idx;
+        score += 40;
+      } else if (s.includes('type') || s.includes('term') || s.includes('duration') || s.includes('class') || s.includes('holding')) {
+        if (typeIndex === -1) {
+          typeIndex = idx;
+          score += 20;
+        }
+      }
+    });
+
+    return { score, stcgIndex, ltcgIndex, gainIndex, typeIndex };
+  };
+
+  const processParsedRows = (rows: any[][]): { stcg: number, ltcg: number } => {
+    let bestRowIdx = -1;
+    let maxScore = 0;
+    let bestResult: any = null;
+
+    for (let i = 0; i < Math.min(rows.length, 30); i++) {
+      const row = rows[i];
+      if (!row || !Array.isArray(row)) continue;
+      const strRow = row.map(cell => String(cell || ''));
+      const res = scoreRow(strRow);
+      if (res.score > maxScore) {
+        maxScore = res.score;
+        bestRowIdx = i;
+        bestResult = res;
+      }
+    }
+
+    if (bestRowIdx === -1 || maxScore < 20) {
+      throw new Error("Could not reliably identify header row.");
+    }
+
+    const { stcgIndex, ltcgIndex, gainIndex, typeIndex } = bestResult;
+    let parsedSTCG = 0;
+    let parsedLTCG = 0;
+
+    if (stcgIndex !== -1 && ltcgIndex !== -1) {
+      for (let i = bestRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length === 0) continue;
+        const stcgVal = parseRobustFloat(row[stcgIndex]);
+        const ltcgVal = parseRobustFloat(row[ltcgIndex]);
+        parsedSTCG += stcgVal;
+        parsedLTCG += ltcgVal;
+      }
+    } else if (gainIndex !== -1 && typeIndex !== -1) {
+      for (let i = bestRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length === 0) continue;
+        const gainVal = parseRobustFloat(row[gainIndex]);
+        const typeStr = String(row[typeIndex] || '').trim().toLowerCase();
+
+        if (typeStr.includes('short') || typeStr.includes('stcg') || typeStr === 'st') {
+          parsedSTCG += gainVal;
+        } else if (typeStr.includes('long') || typeStr.includes('ltcg') || typeStr === 'lt') {
+          parsedLTCG += gainVal;
+        } else {
+          parsedSTCG += gainVal;
+        }
+      }
+    } else if (stcgIndex !== -1) {
+      for (let i = bestRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length === 0) continue;
+        parsedSTCG += parseRobustFloat(row[stcgIndex]);
+      }
+    } else if (ltcgIndex !== -1) {
+      for (let i = bestRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length === 0) continue;
+        parsedLTCG += parseRobustFloat(row[ltcgIndex]);
+      }
+    } else if (gainIndex !== -1) {
+      for (let i = bestRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length === 0) continue;
+        parsedSTCG += parseRobustFloat(row[gainIndex]);
+      }
+    } else {
+      throw new Error("Could not determine STCG/LTCG column mappings.");
+    }
+
+    return { stcg: Math.round(parsedSTCG), ltcg: Math.round(parsedLTCG) };
+  };
+
+  const parseViaGemini = async (rawText: string, name: string) => {
+    try {
+      setSyncSource(`AI Extracted (${name})`);
+      const response = await fetch('/api/parse-portfolio', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          text: rawText,
+          filename: name
+        })
+      });
+      if (!response.ok) {
+        throw new Error("Gemini server parsing returned an error.");
+      }
+      const data = await response.json();
+      if (typeof data.stcg === 'number' && typeof data.ltcg === 'number') {
+        setIncomeProfile({
+          stcg: data.stcg,
+          ltcg: data.ltcg
+        });
+        setSyncSource(`AI Extracted (${name})`);
+      } else {
+        throw new Error("AI returned invalid data format.");
+      }
+    } catch (apiErr: any) {
+      console.error("AI Portfolio Sync parsing failed:", apiErr);
+      setCsvError("Could not automatically parse the file. Please try pasting the numbers manually or check the columns.");
+    }
+  };
+
+  const parsePortfolioFile = async (file: File) => {
     setCsvError(null);
+    setIsSyncing(true);
+    setSyncSource(file.name);
     const fileName = file.name.toLowerCase();
     const isExcel = fileName.endsWith('.xlsx') || fileName.endsWith('.xls');
 
     const reader = new FileReader();
 
     if (isExcel) {
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         try {
           const data = new Uint8Array(event.target?.result as ArrayBuffer);
           const workbook = XLSX.read(data, { type: 'array' });
@@ -80,48 +258,31 @@ export const PortfolioSync: React.FC = () => {
           const worksheet = workbook.Sheets[firstSheetName];
           const jsonData = XLSX.utils.sheet_to_json<any[]>(worksheet, { header: 1 });
 
-          if (jsonData.length < 2) {
-            throw new Error("No data rows found in Excel sheet. Ensure the first row contains column headers like 'STCG' and 'LTCG'.");
+          if (jsonData.length < 1) {
+            throw new Error("Excel sheet appears to be empty.");
           }
 
-          const headers = jsonData[0].map((h: any) => String(h || '').trim().toLowerCase());
-          let stcgIndex = -1;
-          let ltcgIndex = -1;
-
-          headers.forEach((h: string, idx: number) => {
-            if (h.includes('stcg') || h.includes('short')) stcgIndex = idx;
-            if (h.includes('ltcg') || h.includes('long')) ltcgIndex = idx;
-          });
-
-          if (stcgIndex === -1 || ltcgIndex === -1) {
-            throw new Error("Could not find 'STCG' and 'LTCG' columns in Excel sheet. Please make sure headers are present.");
+          try {
+            const result = processParsedRows(jsonData);
+            setIncomeProfile({
+              stcg: result.stcg,
+              ltcg: result.ltcg,
+            });
+            setSyncSource('Excel Upload');
+          } catch (localErr) {
+            console.warn('Local Excel parse failed, attempting AI extraction:', localErr);
+            const csvText = XLSX.utils.sheet_to_csv(worksheet);
+            await parseViaGemini(csvText, file.name);
           }
-
-          let parsedSTCG = 0;
-          let parsedLTCG = 0;
-
-          for (let i = 1; i < jsonData.length; i++) {
-            const row = jsonData[i];
-            if (!row || row.length === 0) continue;
-            const stcgVal = parseFloat(row[stcgIndex]) || 0;
-            const ltcgVal = parseFloat(row[ltcgIndex]) || 0;
-            parsedSTCG += stcgVal;
-            parsedLTCG += ltcgVal;
-          }
-
-          setIncomeProfile({
-            stcg: Math.round(parsedSTCG),
-            ltcg: Math.round(parsedLTCG),
-          });
-          setSyncSource('Excel Upload');
         } catch (err: any) {
           setCsvError(err.message || "Failed to parse Excel file.");
+        } finally {
+          setIsSyncing(false);
         }
       };
       reader.readAsArrayBuffer(file);
     } else {
-      // Treat as CSV
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         try {
           const text = event.target?.result as string;
           if (!text) {
@@ -129,59 +290,62 @@ export const PortfolioSync: React.FC = () => {
           }
 
           const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-          if (lines.length < 2) {
-            throw new Error("No data rows found. Ensure header contains 'STCG' and 'LTCG'.");
+          if (lines.length < 1) {
+            throw new Error("CSV file appears to be empty.");
           }
 
-          let parsedSTCG = 0;
-          let parsedLTCG = 0;
-          let stcgIndex = -1;
-          let ltcgIndex = -1;
+          let delimiter = ',';
+          if (lines[0].includes(';')) {
+            delimiter = ';';
+          } else if (lines[0].includes('\t')) {
+            delimiter = '\t';
+          }
 
-          // Parse headers
-          const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-          stcgIndex = headers.indexOf('stcg');
-          ltcgIndex = headers.indexOf('ltcg');
+          const rows = lines.map(line => line.split(delimiter).map(c => c.trim()));
 
-          if (stcgIndex === -1 || ltcgIndex === -1) {
-            // Try loose matching
-            headers.forEach((h, idx) => {
-              if (h.includes('stcg') || h.includes('short')) stcgIndex = idx;
-              if (h.includes('ltcg') || h.includes('long')) ltcgIndex = idx;
+          try {
+            const result = processParsedRows(rows);
+            setIncomeProfile({
+              stcg: result.stcg,
+              ltcg: result.ltcg,
             });
+            setSyncSource('CSV Upload');
+          } catch (localErr) {
+            console.warn('Local CSV parse failed, attempting AI extraction:', localErr);
+            await parseViaGemini(text, file.name);
           }
-
-          if (stcgIndex === -1 || ltcgIndex === -1) {
-            throw new Error("Could not find 'STCG' and 'LTCG' columns in CSV header.");
-          }
-
-          for (let i = 1; i < lines.length; i++) {
-            const cols = lines[i].split(',').map(c => c.trim());
-            const stcgVal = parseFloat(cols[stcgIndex]) || 0;
-            const ltcgVal = parseFloat(cols[ltcgIndex]) || 0;
-            parsedSTCG += stcgVal;
-            parsedLTCG += ltcgVal;
-          }
-
-          setIncomeProfile({
-            stcg: Math.round(parsedSTCG),
-            ltcg: Math.round(parsedLTCG),
-          });
-          setSyncSource('CSV Upload');
         } catch (err: any) {
           setCsvError(err.message || "Failed to parse CSV file.");
+        } finally {
+          setIsSyncing(false);
         }
       };
       reader.readAsText(file);
     }
   };
 
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(true);
+  };
+
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
+    e.stopPropagation();
+    setDragActive(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
     const file = e.dataTransfer.files?.[0];
     if (file) {
       parsePortfolioFile(file);
@@ -190,7 +354,8 @@ export const PortfolioSync: React.FC = () => {
 
   // 3. Manual entry adjustments
   const handleManualChange = (field: 'stcg' | 'ltcg', value: string) => {
-    const numericVal = Math.max(0, parseInt(value.replace(/,/g, '')) || 0);
+    const cleaned = value.replace(/[^0-9]/g, '');
+    const numericVal = Math.max(0, parseInt(cleaned) || 0);
     setIncomeProfile({ [field]: numericVal });
     setSyncSource('Manual Adjustment');
   };
@@ -240,10 +405,16 @@ export const PortfolioSync: React.FC = () => {
         {/* Drag & Drop Upload Container */}
         <div 
           id="excel-csv-drag-container"
+          onDragEnter={handleDragEnter}
           onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className="border border-dashed border-neutral-800 hover:border-neutral-600 bg-neutral-950 rounded p-4 text-center cursor-pointer transition-colors group"
+          className={`border border-dashed rounded p-4 text-center cursor-pointer transition-colors group ${
+            dragActive 
+              ? 'border-emerald-500 bg-emerald-950/20 text-emerald-200' 
+              : 'border-neutral-800 hover:border-neutral-600 bg-neutral-950'
+          }`}
         >
           <input 
             type="file" 
@@ -313,7 +484,8 @@ export const PortfolioSync: React.FC = () => {
                 <input
                   type="text"
                   id="portfolio-stcg-input"
-                  value={stcgValue ? stcgValue.toLocaleString('en-IN') : ''}
+                  inputMode="numeric"
+                  value={stcgValue || ''}
                   onChange={(e) => handleManualChange('stcg', e.target.value)}
                   placeholder="0"
                   className="w-full bg-neutral-900 border border-neutral-800 focus:border-neutral-600 rounded text-xs text-neutral-200 py-1 pl-5 pr-2 focus:outline-none"
@@ -332,7 +504,8 @@ export const PortfolioSync: React.FC = () => {
                 <input
                   type="text"
                   id="portfolio-ltcg-input"
-                  value={ltcgValue ? ltcgValue.toLocaleString('en-IN') : ''}
+                  inputMode="numeric"
+                  value={ltcgValue || ''}
                   onChange={(e) => handleManualChange('ltcg', e.target.value)}
                   placeholder="0"
                   className="w-full bg-neutral-900 border border-neutral-800 focus:border-neutral-600 rounded text-xs text-neutral-200 py-1 pl-5 pr-2 focus:outline-none"

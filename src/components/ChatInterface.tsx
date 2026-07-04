@@ -423,19 +423,58 @@ export default function ChatInterface({ onFileUpload }: ChatInterfaceProps) {
             <Paperclip className="h-4.5 w-4.5" />
             <input
               type="file"
-              accept=".txt,.json,.csv,.xml,.html"
+              accept=".txt,.json,.csv,.xml,.html,.pdf"
               className="hidden"
-              onChange={(e) => {
+              onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (file) {
-                  const reader = new FileReader();
-                  reader.onload = (event) => {
-                    const text = event.target?.result as string;
-                    if (text) {
-                      onFileUpload(text);
+                  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                  if (isPdf) {
+                    try {
+                      setIsChatLoading(true);
+                      addChatMessage({
+                        role: 'assistant',
+                        content: `📄 **Reading your Form 16 PDF...**`
+                      });
+                      
+                      const formData = new FormData();
+                      formData.append('file', file);
+                      
+                      const response = await fetch('/api/extract-pdf', {
+                        method: 'POST',
+                        body: formData,
+                      });
+                      
+                      if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error || 'Failed to extract text from PDF.');
+                      }
+                      
+                      const result = await response.json();
+                      if (result.text) {
+                        onFileUpload(result.text);
+                      } else {
+                        throw new Error('No text content found in the PDF.');
+                      }
+                    } catch (err: any) {
+                      console.error('PDF extraction failed:', err);
+                      addChatMessage({
+                        role: 'assistant',
+                        content: `⚠️ **Could not read PDF:** ${err.message || 'Make sure it is a valid Form 16 PDF and try again, or copy and paste the text.'}`
+                      });
+                    } finally {
+                      setIsChatLoading(false);
                     }
-                  };
-                  reader.readAsText(file);
+                  } else {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                      const text = event.target?.result as string;
+                      if (text) {
+                        onFileUpload(text);
+                      }
+                    };
+                    reader.readAsText(file);
+                  }
                 }
               }}
             />
