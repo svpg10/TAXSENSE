@@ -136,7 +136,7 @@ src/utils/         tax calculator and the in-browser Form 16 reader
 
 Built with React 19, TypeScript, Vite 6, Tailwind CSS 4, Zustand, pdf.js, Recharts, Motion and Express.
 
-More detail: [product](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md), [rules](docs/RULES.md), [tasks](docs/TASKS.md).
+More detail: [product](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md).
 
 ## Status and limits
 
