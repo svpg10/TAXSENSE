@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "taxsense",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,7 +8,8 @@
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "tsx scripts/taxCalculator.check.ts && tsx scripts/serverValidation.check.ts && tsx scripts/localForm16.check.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -21,12 +22,12 @@
     "motion": "^12.23.24",
     "multer": "^2.2.0",
     "pdf-parse": "^2.4.5",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "react-markdown": "^10.1.0",
     "recharts": "^3.9.0",
     "remark-gfm": "^4.0.1",
-    "twilio": "^6.0.2",
     "vite": "^6.2.3",
     "xlsx": "^0.18.5",
     "zustand": "^5.0.14"
