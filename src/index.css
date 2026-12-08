@@ -1,53 +1,186 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;650;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..700&family=Mukta:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
+/*
+ * TaxSense palette: a printed government form filled in by hand.
+ * White paper, navy ink, ballpoint blue for actions, stamp red for tax owed, note green for money saved.
+ * Old Tailwind ramps (slate, blue, indigo...) are remapped here so every existing class follows it.
+ * Type: Anek Latin (display, figures; variable width) and Mukta (body), both from Ek Type, an Indian foundry.
+ */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --font-display: "Anek Latin", "Mukta", ui-sans-serif, sans-serif;
+  --font-mono: "Anek Latin", "Mukta", ui-sans-serif, sans-serif; /* figures, not code: no monospace */
+
+  /* Ink: navy-grey ramp (900 is the ink colour) */
+  --color-ink-50: #f4f6fa;
+  --color-ink-100: #e9edf4;
+  --color-ink-200: #d8dee9;
+  --color-ink-300: #b9c2d3;
+  --color-ink-400: #8792a8;
+  --color-ink-500: #5e6982;
+  --color-ink-600: #48536b;
+  --color-ink-700: #343e55;
+  --color-ink-800: #232b3e;
+  --color-ink-850: #1c2333;
+  --color-ink-900: #14213d;
+  --color-ink-950: #0c1426;
+
+  /* Marigold: warm secondary, used sparingly for savings and highlights. Text uses 700+ (6.4:1 on white). */
+  --color-marigold-50: #fdf6e7;
+  --color-marigold-100: #faeac4;
+  --color-marigold-200: #f4d48a;
+  --color-marigold-300: #ecb94d;
+  --color-marigold-400: #e0a12a;
+  --color-marigold-500: #c8861a;
+  --color-marigold-600: #a86b12;
+  --color-marigold-700: #855310;
+  --color-marigold-800: #643f0e;
+  --color-marigold-900: #4a2f0c;
+
+  /* Deduction families: dot / label colour only, never backgrounds */
+  --color-cat-invest: #12805c;  /* 80C, 80CCD: savings and pension */
+  --color-cat-health: #2343b8;  /* 80D */
+  --color-cat-home: #b7791f;    /* HRA, home loan */
+  --color-cat-other: #8792a8;   /* everything else */
+
+  /* Form colours */
+  --color-paper: #ffffff;
+  --color-paper-tax: #f4f5f0; /* stamp-paper tint, landing only */
+  --color-field: #f4f6fa;
+  --color-stamp: #c62d32;  /* tax owed, deadlines */
+  --color-note: #12805c;   /* saved, refund */
+
+  /* Ballpoint blue: the action colour */
+  --color-brand-50: #eef2fd;
+  --color-brand-100: #dce4fa;
+  --color-brand-200: #b9c8f4;
+  --color-brand-300: #8aa3ea;
+  --color-brand-400: #5a7bdd;
+  --color-brand-500: #3558cc;
+  --color-brand-600: #2343b8;
+  --color-brand-700: #1c3696;
+  --color-brand-800: #172c78;
+  --color-brand-900: #13245f;
+  --color-brand-950: #0b1640;
+
+  --color-slate-50: var(--color-ink-50);   --color-slate-100: var(--color-ink-100); --color-slate-200: var(--color-ink-200);
+  --color-slate-300: var(--color-ink-300); --color-slate-400: var(--color-ink-400); --color-slate-500: var(--color-ink-500);
+  --color-slate-600: var(--color-ink-600); --color-slate-700: var(--color-ink-700); --color-slate-800: var(--color-ink-800);
+  --color-slate-850: var(--color-ink-850); --color-slate-900: var(--color-ink-900); --color-slate-950: var(--color-ink-950);
+  --color-neutral-50: var(--color-ink-50);   --color-neutral-100: var(--color-ink-100); --color-neutral-200: var(--color-ink-200);
+  --color-neutral-300: var(--color-ink-300); --color-neutral-400: var(--color-ink-400); --color-neutral-500: var(--color-ink-500);
+  --color-neutral-600: var(--color-ink-600); --color-neutral-700: var(--color-ink-700); --color-neutral-800: var(--color-ink-800);
+  --color-neutral-850: var(--color-ink-850); --color-neutral-900: var(--color-ink-900); --color-neutral-950: var(--color-ink-950);
+  --color-gray-50: var(--color-ink-50);   --color-gray-100: var(--color-ink-100); --color-gray-200: var(--color-ink-200);
+  --color-gray-300: var(--color-ink-300); --color-gray-400: var(--color-ink-400); --color-gray-500: var(--color-ink-500);
+  --color-gray-600: var(--color-ink-600); --color-gray-700: var(--color-ink-700); --color-gray-800: var(--color-ink-800);
+  --color-gray-900: var(--color-ink-900); --color-gray-950: var(--color-ink-950);
+  --color-zinc-50: var(--color-ink-50);   --color-zinc-100: var(--color-ink-100); --color-zinc-200: var(--color-ink-200);
+  --color-zinc-300: var(--color-ink-300); --color-zinc-400: var(--color-ink-400); --color-zinc-500: var(--color-ink-500);
+  --color-zinc-600: var(--color-ink-600); --color-zinc-700: var(--color-ink-700); --color-zinc-800: var(--color-ink-800);
+  --color-zinc-900: var(--color-ink-900); --color-zinc-950: var(--color-ink-950);
+
+  --color-blue-50: var(--color-brand-50);   --color-blue-100: var(--color-brand-100); --color-blue-200: var(--color-brand-200);
+  --color-blue-300: var(--color-brand-300); --color-blue-400: var(--color-brand-400); --color-blue-500: var(--color-brand-500);
+  --color-blue-600: var(--color-brand-600); --color-blue-700: var(--color-brand-700); --color-blue-800: var(--color-brand-800);
+  --color-blue-900: var(--color-brand-900); --color-blue-950: var(--color-brand-950);
+  --color-indigo-50: var(--color-brand-50);   --color-indigo-100: var(--color-brand-100); --color-indigo-200: var(--color-brand-200);
+  --color-indigo-300: var(--color-brand-300); --color-indigo-400: var(--color-brand-400); --color-indigo-500: var(--color-brand-500);
+  --color-indigo-600: var(--color-brand-600); --color-indigo-700: var(--color-brand-700); --color-indigo-800: var(--color-brand-800);
+  --color-indigo-900: var(--color-brand-900); --color-indigo-950: var(--color-brand-950);
+  --color-sky-50: var(--color-brand-50);   --color-sky-100: var(--color-brand-100); --color-sky-200: var(--color-brand-200);
+  --color-sky-300: var(--color-brand-300); --color-sky-400: var(--color-brand-400); --color-sky-500: var(--color-brand-500);
+  --color-sky-600: var(--color-brand-600); --color-sky-700: var(--color-brand-700); --color-sky-800: var(--color-brand-800);
+  --color-sky-900: var(--color-brand-900);
+  --color-cyan-50: var(--color-brand-50);   --color-cyan-100: var(--color-brand-100); --color-cyan-200: var(--color-brand-200);
+  --color-cyan-300: var(--color-brand-300); --color-cyan-400: var(--color-brand-400); --color-cyan-500: var(--color-brand-500);
+  --color-cyan-600: var(--color-brand-600); --color-cyan-700: var(--color-brand-700); --color-cyan-800: var(--color-brand-800);
+  --color-teal-50: var(--color-brand-50);   --color-teal-100: var(--color-brand-100); --color-teal-200: var(--color-brand-200);
+  --color-teal-300: var(--color-brand-300); --color-teal-400: var(--color-brand-400); --color-teal-500: var(--color-brand-500);
+  --color-teal-600: var(--color-brand-600); --color-teal-700: var(--color-brand-700); --color-teal-800: var(--color-brand-800);
+  /* violet/purple/pink were decorative: fold them into the neutral ramp */
+  --color-violet-50: var(--color-ink-50);   --color-violet-100: var(--color-ink-100); --color-violet-200: var(--color-ink-200);
+  --color-violet-300: var(--color-ink-300); --color-violet-400: var(--color-ink-400); --color-violet-500: var(--color-ink-500);
+  --color-violet-600: var(--color-ink-600); --color-violet-700: var(--color-ink-700); --color-violet-800: var(--color-ink-800);
+  --color-purple-50: var(--color-ink-50);   --color-purple-100: var(--color-ink-100); --color-purple-200: var(--color-ink-200);
+  --color-purple-300: var(--color-ink-300); --color-purple-400: var(--color-ink-400); --color-purple-500: var(--color-ink-500);
+  --color-purple-600: var(--color-ink-600); --color-purple-700: var(--color-ink-700); --color-purple-800: var(--color-ink-800);
+  --color-pink-50: var(--color-ink-50);   --color-pink-100: var(--color-ink-100); --color-pink-500: var(--color-ink-500);
+  --color-pink-600: var(--color-ink-600); --color-pink-700: var(--color-ink-700);
+  --color-fuchsia-500: var(--color-ink-500); --color-fuchsia-600: var(--color-ink-600);
 }
 
-/* Base enhancements */
 body {
   font-family: var(--font-sans);
-  background-color: #F8FAFC; /* Slate 50 */
-  color: #0F172A; /* Slate 900 */
+  background-color: var(--color-paper);
+  color: var(--color-ink-900);
+  font-size: 17px;
+  line-height: 1.55;
+}
+h1, h2, h3, .font-display { font-family: var(--font-display); }
+/* Figures: Anek at a narrower width with tabular digits, so amounts line up in columns */
+.font-mono, .figure { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-stretch: 90%; letter-spacing: 0;
 }
 
-/* Custom Scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #F8FAFC;
-}
-::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-ink-300); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-ink-400); }
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
 
-/* Shifting Shimmer Keyframes and Utilities */
+/* Loading skeletons */
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
-
 .animate-shimmer {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background: linear-gradient(90deg, var(--color-ink-100) 25%, var(--color-ink-200) 50%, var(--color-ink-100) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;
 }
-
 .animate-shimmer-dark {
-  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background: linear-gradient(90deg, var(--color-ink-800) 25%, var(--color-ink-700) 50%, var(--color-ink-800) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch screens: every control gets at least a 44px tap area (Apple HIG / WCAG 2.5.5). */
+@media (pointer: coarse) {
+  button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), [role="button"] {
+    min-height: 44px;
+  }
+  button { min-width: 44px; }
+}
+
+/* Landing: small-caps labels and masthead links, in the gazette style of the masthead */
+.survey-label { font: 600 12px/1.4 var(--font-sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-ink-500); }
+.masthead-link {
+  display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap;
+  font: 600 12px/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-ink-900);
+}
+.masthead-link:hover { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 768px) { .masthead-link { font-size: 13px; } }
+
+/* The rosette turns very slowly, like a watermark catching light; off for reduced motion */
+.guilloche-spin { animation: guilloche-turn 160s linear infinite; }
+@keyframes guilloche-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .guilloche-spin { animation: none; } }
+
+/* A full-width tinted band behind one section, inside a centred column */
+.band-tint::before { content: ""; position: absolute; inset: 0 -100vw; z-index: -1; background: rgb(238 242 253 / 0.6); border-block: 1px solid rgb(20 33 61 / 0.1); }
