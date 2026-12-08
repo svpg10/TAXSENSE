@@ -1,4 +1,6 @@
 import { TaxData, TaxCalculation, TaxRegimeBreakdown } from '../types';
+import { TAX_CONFIG } from '../config';
+import type { IncomeProfile, ConfirmedDeductions } from '../store/useTaxStore';
 
 export const INITIAL_TAX_DATA: TaxData = {
   assessmentYear: '2026-27', // Financial Year 2025-26
@@ -15,6 +17,42 @@ export const INITIAL_TAX_DATA: TaxData = {
   section24b: 0,
   tdsDeducted: 15000,
 };
+
+// Single mapping from the store to calculator inputs (used by App, RegimeComparison, ExportControl).
+export function buildTaxData(
+  incomeProfile: IncomeProfile,
+  d: ConfirmedDeductions,
+): TaxData {
+  return {
+    assessmentYear: TAX_CONFIG.assessmentYear,
+    grossSalary: incomeProfile.grossSalary || 0,
+    hraExemption: d['HRA exemption'] || d.hraExemption || 0,
+    ltaExemption: 0,
+    standardDeductionOld: TAX_CONFIG.standardDeductionOld,
+    standardDeductionNew: TAX_CONFIG.standardDeductionNew,
+    otherIncome: incomeProfile.otherIncome || 0,
+    basicSalary: incomeProfile.basicSalary || undefined,
+    deduction80C: d['80C'] || 0,
+    deduction80D: d['80D'] || 0,
+    deduction80TTA: d['80TTA'] || 0,
+    deduction80G: d['80G'] || 0,
+    section24b: d['section24b'] || 0,
+    tdsDeducted: incomeProfile.tdsDeducted || 0,
+    stcg: incomeProfile.stcg || 0,
+    ltcg: incomeProfile.ltcg || 0,
+    deduction80CCD1B: d['80CCD(1B)'] || 0,
+    deduction80CCD2: d['80CCD(2)'] || 0,
+    deduction80DD: d['80DD'] || 0,
+    deduction80U: d['80U'] || 0,
+    deduction80DDB: d['80DDB'] || 0,
+    deduction80E: d['80E'] || 0,
+    deduction80EEA: d['80EEA'] || 0,
+    deduction80GG: d['80GG'] || 0,
+    deduction80TTB: d['80TTB'] || 0,
+    deduction80CCH: d['80CCH'] || 0,
+    section24bLetOut: d['section24bLetOut'] || 0,
+  };
+}
 
 export function calculateTax(data: TaxData): TaxCalculation {
   // --- SPECIAL INCOMES & SPECIAL TAX RATES ---
@@ -44,7 +82,9 @@ export function calculateTax(data: TaxData): TaxCalculation {
   // Additional expanded deductions
   const capped80CCD1B = Math.min(50000, Math.max(0, Number(data.deduction80CCD1B) || 0)); // stand-alone NPS
   const basic = data.basicSalary || Math.round(data.grossSalary * 0.4);
-  const capped80CCD2 = Math.min(Math.round(basic * 0.14), Math.max(0, Number(data.deduction80CCD2) || 0)); // employer NPS (14% of basic)
+  const employerNPS = Math.max(0, Number(data.deduction80CCD2) || 0);
+  const capped80CCD2Old = Math.min(Math.round(basic * 0.10), employerNPS); // old regime: 10% of basic
+  const capped80CCD2 = Math.min(Math.round(basic * 0.14), employerNPS); // new regime: 14% of basic
   const capped80CCH = Math.max(0, Number(data.deduction80CCH) || 0); // Agniveer corpus fund
   const capped80DD = Math.min(125000, Math.max(0, Number(data.deduction80DD) || 0)); // disability
   const capped80U = Math.min(125000, Math.max(0, Number(data.deduction80U) || 0)); // self disability
@@ -61,11 +101,11 @@ export function calculateTax(data: TaxData): TaxCalculation {
     capped80C + 
     capped80D + 
     interestExemption + 
-    data.deduction80G + 
+    Math.max(0, Number(data.deduction80G) || 0) + 
     cappedSec24b +
     cappedSection24bLetOut +
     capped80CCD1B +
-    capped80CCD2 +
+    capped80CCD2Old +
     capped80CCH +
     capped80DD +
     capped80U +
@@ -106,10 +146,10 @@ export function calculateTax(data: TaxData): TaxCalculation {
   // Include flat tax on capital gains in base tax
   const oldTotalBaseTax = oldBaseTax + totalCapitalGainsTax;
 
-  // Rebate under 87A (Old regime): If total taxable income <= 5,00,000, rebate of 100% of tax up to ₹12,500
+  // 87A (old regime): total income <= ₹5L gets up to ₹12,500, but never against 112A LTCG tax
   let oldRebate = 0;
   if (oldTaxableIncome <= 500000) {
-    oldRebate = Math.min(12500, oldTotalBaseTax);
+    oldRebate = Math.min(12500, oldBaseTax + stcgTax);
   }
   const oldTaxAfterRebate = Math.max(0, oldTotalBaseTax - oldRebate);
   const oldCess = Math.round(oldTaxAfterRebate * 0.04);
@@ -185,10 +225,15 @@ export function calculateTax(data: TaxData): TaxCalculation {
   // Include flat tax on capital gains in base tax
   const newTotalBaseTax = newBaseTax + totalCapitalGainsTax;
 
-  // Rebate under 87A (New regime): If total taxable income <= 12,00,000, rebate of 100% of tax up to ₹60,000.
+  // 87A (new regime, FY 2025-26): total income <= ₹12L gets up to ₹60,000 off slab tax only;
+  // it cannot be used against special-rate 111A/112A capital gains tax.
   let newRebate = 0;
   if (newTaxableIncome <= 1200000) {
-    newRebate = Math.min(60000, newTotalBaseTax);
+    newRebate = Math.min(60000, newBaseTax);
+  } else {
+    // Marginal relief: slab tax may not exceed the income earned above ₹12L.
+    // shortcut: relief is applied to slab tax only; with capital gains near ₹12L verify against the IT dept calculator.
+    newRebate = Math.max(0, newBaseTax - (newTaxableIncome - 1200000));
   }
   
   const newTaxAfterRebate = Math.max(0, newTotalBaseTax - newRebate);
