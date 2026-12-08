@@ -1,7 +1,8 @@
 import React from 'react';
-import { UploadCloud, FileText, Check, AlertCircle, Sparkles } from 'lucide-react';
+import { UploadCloud, FileText, Check, AlertCircle } from 'lucide-react';
 import { useTaxStore } from '../store/useTaxStore';
 import { calculateTax, formatINR } from '../utils/taxCalculator';
+import { readForm16Pdf } from '../utils/localForm16';
 import { TaxData } from '../types';
 
 interface Form16ImportProps {
@@ -35,27 +36,9 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
     if (isPdf) {
       try {
         setIsProcessing(true);
-        setProcessingStatus('Extracting text from PDF...');
-        
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const response = await fetch('/api/extract-pdf', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (!response.ok) {
-          const errData = await response.json().catch(() => ({}));
-          throw new Error(errData.error || 'Extraction failed');
-        }
-        
-        const result = await response.json();
-        if (result.text) {
-          onFileUpload(result.text);
-        } else {
-          throw new Error('No text extracted from PDF.');
-        }
+        setProcessingStatus('Reading the PDF on your device...');
+        const text = await readForm16Pdf(file);
+        if (text) onFileUpload(text);
       } catch (err: any) {
         console.error('PDF extract error:', err);
         setErrorMessage("Couldn't read this PDF. Make sure it's a valid Form 16 and try pasting the text manually instead.");
@@ -202,19 +185,12 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
   };
 
   return (
-    <div id="form16-import-panel" className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm text-slate-800 space-y-5">
-      {/* Title */}
-      <div>
-        <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-          <FileText className="h-4.5 w-4.5 text-neutral-800" />
-          Form 16 Import Hub
-        </h3>
-        <p className="text-xs text-slate-400 font-medium">Auto-fill your salary variables with Copilot parsing</p>
-      </div>
+    <div id="form16-import-panel" className="text-ink-900 space-y-4">
+      <h3 className="font-medium text-ink-800">Read it from your Form 16</h3>
 
       {/* Error Message */}
       {errorMessage && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2 text-red-700">
+        <div className="pl-4 border-l-2 border-red-300 flex items-start gap-2 text-red-700">
           <AlertCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
           <span className="text-xs font-medium">{errorMessage}</span>
         </div>
@@ -226,11 +202,11 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
         onDragOver={handleDrag}
         onDragLeave={handleDrag}
         onDrop={handleDrop}
-        className={`border-2 border-dashed rounded-xl p-5 text-center flex flex-col items-center justify-center transition-all ${
-          dragActive 
-            ? 'border-slate-800 bg-slate-50' 
-            : 'border-slate-200 hover:border-slate-400 bg-slate-50/20'
-        }`}
+        className={`border-2 border-dashed rounded-md p-5 text-center flex flex-col items-center justify-center transition-colors ${
+ dragActive 
+ ? 'border-slate-800 bg-slate-50' 
+ : 'border-slate-200 hover:border-slate-400 bg-slate-50/20'
+ }`}
       >
         {isProcessing && processingStatus ? (
           <div className="flex flex-col items-center justify-center p-4">
@@ -240,10 +216,10 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
         ) : (
           <>
             <UploadCloud className="h-8 w-8 text-slate-400 mb-2" />
-            <p className="text-xs font-bold text-slate-700">Drag & Drop Form 16 File</p>
-            <p className="text-[10px] text-slate-400 mt-1 mb-3">Accepts .pdf, .txt, .json, or parsed PDF dumps</p>
+            <p className="text-xs font-semibold text-slate-700">Drag & Drop Form 16 File</p>
+            <p className="text-xs text-slate-400 mt-1 mb-3">Accepts .pdf, .txt, .json, or parsed PDF dumps</p>
             
-            <label className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs active:scale-95 transition-all select-none">
+            <label className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs transition-colors select-none">
               Choose File
               <input 
                 type="file" 
@@ -259,7 +235,7 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
 
       {/* Custom Paste Text Area */}
       <div className="space-y-2">
-        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <label className="block text-xs font-semibold text-slate-500 ">
           Or Paste Form 16 Text Directly:
         </label>
         <textarea
@@ -267,30 +243,29 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
           value={pasteText}
           onChange={(e) => setPasteText(e.target.value)}
           placeholder="Paste plain-text content from Form 16 Part B here (salary structure, standard deductions, TDS summaries)..."
-          className="w-full h-32 bg-slate-50/30 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 font-mono focus:outline-none focus:border-neutral-500 focus:bg-white transition-all resize-none leading-relaxed"
+          className="w-full h-32 text-xs text-slate-800 font-mono focus:outline-none focus:border-neutral-500 focus:bg-white transition-colors resize-none leading-relaxed"
         />
         
         <button
           id="btn-analyze-pasted-form16"
           onClick={handlePasteSubmit}
           disabled={!pasteText.trim() || isProcessing}
-          className="w-full h-9 flex items-center justify-center gap-1.5 bg-neutral-900 hover:bg-neutral-850 disabled:bg-slate-100 disabled:text-slate-400 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer select-none"
+          className="w-full h-9 flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-100 disabled:text-slate-400 text-white rounded-md text-xs font-semibold transition-colors cursor-pointer select-none"
         >
-          <Sparkles className="h-3.5 w-3.5" />
           <span>{isProcessing && processingStatus ? 'Analyzing Data...' : 'Analyze pasted Form 16'}</span>
         </button>
       </div>
 
       {/* Mock inject templates for testing */}
       <div className="pt-3 border-t border-slate-100 space-y-2">
-        <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+        <span className="block text-xs font-semibold text-slate-400 ">
           Quick Load Sample Scenarios:
         </span>
         <div className="grid grid-cols-3 gap-1.5">
           <button
             id="btn-import-mock-8.5"
             onClick={() => handleSelectMockTemplate('standard')}
-            className="text-[10px] py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold border border-slate-200 rounded-lg transition-colors cursor-pointer"
+            className="text-xs py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold border border-slate-200 rounded-lg transition-colors cursor-pointer"
             title="TechSolutions Form 16 (₹8.5L Gross)"
           >
             ₹8.5L profile
@@ -298,7 +273,7 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
           <button
             id="btn-import-mock-14.8"
             onClick={() => handleSelectMockTemplate('high')}
-            className="text-[10px] py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold border border-slate-200 rounded-lg transition-colors cursor-pointer"
+            className="text-xs py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold border border-slate-200 rounded-lg transition-colors cursor-pointer"
             title="Alpha Global Corp Form 16 (₹14.8L Gross)"
           >
             ₹14.8L profile
@@ -306,7 +281,7 @@ export default function Form16Import({ onFileUpload }: Form16ImportProps) {
           <button
             id="btn-import-mock-5.2"
             onClick={() => handleSelectMockTemplate('minimal')}
-            className="text-[10px] py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold border border-slate-200 rounded-lg transition-colors cursor-pointer"
+            className="text-xs py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold border border-slate-200 rounded-lg transition-colors cursor-pointer"
             title="Basic Form 16 (₹5.2L Gross)"
           >
             ₹5.2L profile
