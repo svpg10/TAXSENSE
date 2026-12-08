@@ -4,6 +4,8 @@
 
 A free tax estimator for salaried employees in India, built for AY 2026-27 (FY 2025-26). Add your Form 16, see your tax under the old and the new regime side by side, and find the deductions you have not claimed yet. Your Form 16 is read in your own browser, and nothing is kept on a server.
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > **Not affiliated with the Income Tax Department.** TaxSense gives an estimate, not tax advice. Check your figures on the [Income Tax portal](https://www.incometax.gov.in/) before you file.
 
 ![TaxSense home page](docs/screenshot.png)
@@ -17,6 +19,7 @@ A free tax estimator for salaried employees in India, built for AY 2026-27 (FY 2
 - [How the tax is worked out](#how-the-tax-is-worked-out)
 - [Project structure](#project-structure)
 - [Status and limits](#status-and-limits)
+- [License](#license)
 
 ## Why it exists
 
@@ -141,5 +144,9 @@ More detail: [product](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [desi
 - The Form 16 reader works on text PDFs from common employers. Scanned PDFs need the optional Gemini reading, or the figures typed in.
 - Excel import uses `xlsx` 0.18.5, which has a known advisory. CSV import is unaffected; moving to SheetJS's own build is on the task list.
 - The site is not hosted yet.
+
+## License
+
+The code is under the [MIT License](LICENSE).
 
 Made by [SVPG](https://github.com/svpg10).
