@@ -1,94 +1,145 @@
-# TaxSense — The ITR Filing Copilot
+# TaxSense
 
-**TaxSense** is an AI-powered, conversational web app that helps salaried individuals in India understand, estimate, and prepare their Income Tax Return (ITR-1 / ITR-2 Sahaj) filing for AY 2026-27 (FY 2025-26).
+**File your ITR without the confusion.**
 
----
+A free tax estimator for salaried employees in India, built for AY 2026-27 (FY 2025-26). Add your Form 16, see your tax under the old and the new regime side by side, and find the deductions you have not claimed yet. Your Form 16 is read in your own browser, and nothing is kept on a server.
 
-## Features
+> **Not affiliated with the Income Tax Department.** TaxSense gives an estimate, not tax advice. Check your figures on the [Income Tax portal](https://www.incometax.gov.in/) before you file.
 
-- **AI Chat Copilot** — Conversational interface powered by Google Gemini that answers tax queries, guides data entry, and explains deductions in plain language.
-- **Form 16 Import** — Upload your Form 16 PDF; the app extracts income and TDS figures automatically using AI-assisted parsing.
-- **Old vs New Regime Comparison** — Side-by-side tax calculation under both regimes, with a clear recommended choice and savings amount.
-- **Deduction Optimizer** — Interactive cards covering 15+ deductions (80C, 80D, HRA, NPS, home loan, etc.) with inline tooltips explaining limits and eligibility.
-- **Capital Gains Support** — STCG (20%) and LTCG (12.5%, ₹1.25L exempt) handling for ITR-2 filers.
-- **Filing Guide** — Step-by-step walkthrough for filing on the Income Tax e-filing portal.
-- **Export Controls** — Download your tax summary (PDF via jsPDF or Excel via SheetJS).
-- **Finance News Ticker** — Live financial news strip.
-- **Portfolio Sync** — Link and sync investment portfolio data.
-- **Persistent State** — Tax data persists across sessions using Zustand with local storage hydration.
+![TaxSense home page](docs/screenshot.png)
 
----
+## Contents
 
-## Tech Stack
+- [Why it exists](#why-it-exists)
+- [What you can do](#what-you-can-do)
+- [Quick start](#quick-start)
+- [How your data stays private](#how-your-data-stays-private)
+- [How the tax is worked out](#how-the-tax-is-worked-out)
+- [Project structure](#project-structure)
+- [Status and limits](#status-and-limits)
 
-| Layer | Technology |
+## Why it exists
+
+Most salaried people file once a year and forget the rules in between. Which regime is cheaper for me? How much of my 80C limit have I used? Does selling a mutual fund move me to ITR-2? The portal asks for the numbers but does not explain them, and filing services want an account and a copy of your Form 16 on their servers. TaxSense answers those questions on your own device, before you open the portal.
+
+## What you can do
+
+| Step | What happens |
 |---|---|
-| Frontend | React 19, TypeScript, Vite 6, Tailwind CSS 4 |
-| State Management | Zustand 5 |
-| Backend | Express 4 (served via `server.ts` with tsx) |
-| AI | Google Gemini (`@google/genai` v2, server-side) |
-| PDF Parsing | `pdf-parse` |
-| Charts | Recharts 3 |
-| Animations | Motion (Framer Motion v12) |
-| PDF Export | jsPDF |
-| Excel Export | SheetJS (`xlsx`) |
-| Icons | Lucide React |
-| Whatsapp | manual mode |
+| Income | Type your salary, interest and TDS, or drop in your Form 16 PDF. It is read in the browser and you check every figure before it is used. |
+| Return form | Tick what applies and see whether you file ITR-1 (Sahaj) or ITR-2. |
+| Deductions | See how much of each limit you have used: 80C, 80D, HRA, NPS under 80CCD(1B) and 80CCD(2), home loan interest under 24(b), and more. |
+| Capital gains | Add short and long-term gains from a broker statement, or type them in. |
+| Your tax | Both regimes line by line: standard deduction, deductions, slabs, 87A rebate and marginal relief, cess, and which one costs less. Download it as a PDF or JSON. |
+| Questions | Ask about your own figures. This optional chat is answered by Google Gemini, only after you agree. |
 
----
+The top of the app shows the latest updates from the Income Tax Department's own feed, colour-coded by kind: deadlines, alerts, refunds and notices.
 
-## Project Structure
+![The app: six steps on one page](docs/screenshot-app.png)
+
+![Both regimes worked out from your figures](docs/screenshot-result.png)
+
+<img src="docs/screenshot-mobile.png" alt="TaxSense on a phone" width="300">
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 20 or later.
+
+```bash
+git clone https://github.com/svpg10/TAXSENSE.git
+cd TAXSENSE
+npm install
+cp .env.example .env   # add a Gemini API key if you want the chat and scanned-PDF reading
+npm run dev            # open http://127.0.0.1:3000
+```
+
+Everything except the Questions chat and scanned PDFs works without a key.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Runs the tax calculator, server validation and Form 16 reader tests |
+| `npm run lint` | Type-checks the project |
+| `npm run build` | Builds the site and the server into `dist/` |
+| `npm start` | Runs the production build |
+
+| Setting | Meaning |
+|---|---|
+| `GEMINI_API_KEY` | Used only on the server, for the chat and for scanned PDFs |
+| `ALLOWED_ORIGINS` | In production, the sites allowed to call the API (comma-separated) |
+| `PORT`, `HOST` | Defaults: `3000`, and `127.0.0.1` in development |
+
+## How your data stays private
+
+TaxSense has **no accounts and no database**. Your figures live in your browser's storage, and "Start over" deletes them.
+
+```mermaid
+flowchart LR
+    subgraph tab["Your browser"]
+        direction TB
+        f16["Your Form 16 PDF"] --> read["Read on the device<br/>pdf.js"]
+        read --> check["You check the figures"]
+        check --> calc["Tax worked out<br/>both regimes"]
+        calc --> keep["Saved in this browser only<br/>Start over deletes it"]
+    end
+
+    subgraph server["TaxSense server"]
+        api["Passes text on, stores nothing"]
+    end
+
+    tab -. "only if you agree<br/>PAN, name, phone and email removed" .-> api
+    api -.-> gemini["Google Gemini"]
+```
+
+| | |
+|---|---|
+| **What is sent to us** | Nothing, unless you use the Questions chat or a scanned PDF, and only after you agree in a prompt. |
+| **What is removed first** | PAN, TAN, Aadhaar, your name, email and phone number. |
+| **What is stored on the server** | Nothing. No database, no logs of your text or figures. |
+| **What is stored in your browser** | Your figures and chat, so a refresh does not lose them. "Start over" deletes everything. |
+| **How it is enforced** | A Content-Security-Policy (`connect-src 'self'`) stops the page from talking to any other site, plus a same-origin check, rate limiting and upload limits on the server. |
+
+The full privacy notice is at [`public/privacy.html`](public/privacy.html).
+
+**Check it yourself:** open your browser's DevTools → Network tab and add a text-based Form 16. You will see no upload.
+
+## How the tax is worked out
+
+- All the maths is in [`src/utils/taxCalculator.ts`](src/utils/taxCalculator.ts), with the year's constants in [`src/config.ts`](src/config.ts). No language model decides a number.
+- New regime: slabs at 4, 8, 12, 16, 20 and 24 lakh, standard deduction ₹75,000, and no tax up to ₹12 lakh through the 87A rebate, with marginal relief just above it.
+- Old regime: standard deduction ₹50,000, Chapter VI-A deductions, and the 87A rebate up to ₹5 lakh.
+- Capital gains: STCG at 20%, LTCG at 12.5% above ₹1.25 lakh. The rebate does not reduce tax on these gains.
+- Every rule has a test in [`scripts/taxCalculator.check.ts`](scripts/taxCalculator.check.ts).
+
+| | Old regime | New regime |
+|---|---|---|
+| Standard deduction | ₹50,000 | ₹75,000 |
+| 80C, 80D, HRA, home loan | Allowed | Not allowed |
+| No tax (87A rebate) up to | ₹5,00,000 income | ₹12,00,000 income |
+| Employer NPS, 80CCD(2) | 10% of basic | 14% of basic |
+
+## Project structure
 
 ```
-.
-├── server.ts                    # Express server + Gemini AI endpoints
-├── src/
-│   ├── main.tsx                 # React entry point
-│   ├── App.tsx                  # Root component, main tab layout
-│   ├── types.ts                 # TaxData, TaxCalculation, ChatMessage interfaces
-│   ├── config.ts                # Assessment year & standard deduction constants
-│   ├── index.css                # Global styles
-│   ├── components/
-│   │   ├── LandingPage.tsx      # Hero / onboarding screen
-│   │   ├── ChatInterface.tsx    # AI chat UI
-│   │   ├── DeductionCard.tsx    # Deduction input cards (80C, 80D, HRA, etc.)
-│   │   ├── RegimeComparison.tsx # Old vs New regime breakdown table
-│   │   ├── ExtractionConfirm.tsx# Confirm Form 16 extracted data
-│   │   ├── ExportControl.tsx    # PDF / Excel export
-│   │   ├── FilingGuide.tsx      # Step-by-step ITR filing guide
-│   │   ├── Form16Import.tsx     # Form 16 PDF upload & parse trigger
-│   │   ├── FinanceNewsTicker.tsx# Scrolling finance news
-│   │   ├── PortfolioSync.tsx    # Investment portfolio sync
-│   │   └── GuidelinesInfoBar.tsx# Contextual tax guidelines bar
-│   ├── store/
-│   │   └── useTaxStore.ts       # Zustand store (income profile + deductions)
-│   ├── utils/
-│   │   └── taxCalculator.ts     # Core tax computation logic (client-side)
-│   └── lib/
-│       └── taxEngine.js         # Shared tax engine (also used server-side)
-├── app/api/
-│   ├── chat/route.js            # /api/chat endpoint (Gemini chat)
-│   └── extract/route.js         # /api/extract endpoint (Form 16 PDF parsing)
-├── lib/
-│   └── taxEngine.js             # Server-side tax engine
-├── store/
-│   └── useTaxStore.ts/.js       # Store (duplicated for SSR compatibility)
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-└── .env.example
-
+docs/              product, architecture, rules, design, tasks and project log
+public/            favicon, touch icon, privacy page
+scripts/           tests: tax calculator, server validation, Form 16 reader
+server.ts          Express server: API, security headers, rate limit
+serverValidation.ts checks every value the API returns, parses the official news feed
+src/App.tsx        the app: six steps on one page
+src/components/    landing page, steps, news ticker, filing guide, export
+src/store/         figures, deductions and chat (Zustand)
+src/utils/         tax calculator and the in-browser Form 16 reader
 ```
-## Tax Coverage
 
-- **Assessment Year:** 2026-27 (FY 2025-26)
-- **Supported Forms:** ITR-1 (Sahaj) and ITR-2 (with capital gains)
-- **Deductions covered:** Standard deduction, HRA, LTA, 80C, 80D, 80TTA/TTB, 80G, 80CCD(1B), 80CCD(2), 80DD, 80U, 80DDB, 80E, 80EEA, 80GG, 80CCH, Section 24(b)
-- **Tax regimes:** Both Old and New regime slabs, rebate u/s 87A, 4% health & education cess
+Built with React 19, TypeScript, Vite 6, Tailwind CSS 4, Zustand, pdf.js, Recharts, Motion and Express.
 
----
-## BUILT BY 
--Srikakulam venkat pranav guptha 
+More detail: [product](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md), [rules](docs/RULES.md), [tasks](docs/TASKS.md).
 
--Naidu reshmanth sai 
+## Status and limits
 
+- Rules are for AY 2026-27 only.
+- The Form 16 reader works on text PDFs from common employers. Scanned PDFs need the optional Gemini reading, or the figures typed in.
+- Excel import uses `xlsx` 0.18.5, which has a known advisory. CSV import is unaffected; moving to SheetJS's own build is on the task list.
+- The site is not hosted yet.
+
+Made by [SVPG](https://github.com/svpg10).
