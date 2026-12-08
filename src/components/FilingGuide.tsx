@@ -10,8 +10,7 @@ import {
   AlertCircle, 
   ChevronRight,
   RefreshCw,
-  Award,
-  Sparkles
+  Award
 } from 'lucide-react';
 import { useTaxStore } from '../store/useTaxStore';
 
@@ -355,7 +354,6 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop with elegant blur */}
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -370,7 +368,7 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 15, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="relative bg-white w-full max-w-3xl h-[85vh] max-h-[720px] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-100 z-10 animate-fade-in"
+            className="relative bg-white w-full max-w-3xl h-[85vh] max-h-[720px] rounded-lg shadow-2xl flex flex-col overflow-hidden border border-slate-100 z-10 animate-fade-in"
           >
             {/* Header */}
             <div className="p-5 border-b border-slate-100 flex items-start justify-between bg-slate-50">
@@ -380,14 +378,14 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                     <BookOpen className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-slate-800">ITR Online Filing Checklists</h2>
+                    <h2 className="text-base font-semibold text-slate-800">ITR Online Filing Checklists</h2>
                     <p className="text-xs text-slate-400">Step-by-step guidance mapped against official Income Tax Department procedures</p>
                   </div>
                 </div>
               </div>
               <button 
                 onClick={onClose}
-                className="p-1.5 hover:bg-slate-200 text-slate-400 hover:text-slate-600 rounded-xl transition-all cursor-pointer"
+                className="p-1.5 hover:bg-slate-200 text-slate-400 hover:text-slate-600 rounded-md transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -395,19 +393,19 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
 
             {/* Switcher & Recommendation Badge */}
             <div className="px-6 py-3 bg-slate-100/50 border-b border-slate-150 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+              <div className="flex items-center bg-white p-1 rounded-md border border-slate-200 shadow-xs">
                 <button
                   id="btn-switch-checklist-itr1"
                   onClick={() => { setSelectedItr('itr1'); setActiveTab('all'); }}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer select-none ${
-                    selectedItr === 'itr1'
-                      ? 'bg-neutral-900 text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-                  }`}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer select-none ${
+ selectedItr === 'itr1'
+ ? 'bg-brand-50 border border-brand-200 text-brand-800'
+ : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+ }`}
                 >
                   ITR-1 (Sahaj)
                   {formType === 'ITR-1' && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] font-bold bg-blue-100 text-blue-800">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">
                       Recommended
                     </span>
                   )}
@@ -415,15 +413,15 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                 <button
                   id="btn-switch-checklist-itr2"
                   onClick={() => { setSelectedItr('itr2'); setActiveTab('all'); }}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer select-none ${
-                    selectedItr === 'itr2'
-                      ? 'bg-neutral-900 text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-                  }`}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer select-none ${
+ selectedItr === 'itr2'
+ ? 'bg-brand-50 border border-brand-200 text-brand-800'
+ : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+ }`}
                 >
                   ITR-2 (Capital Gains)
                   {formType === 'ITR-2' && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-100 text-amber-800 animate-pulse">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
                       Recommended
                     </span>
                   )}
@@ -431,15 +429,13 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
               </div>
 
               {/* Status context */}
-              <div className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+              <div className="text-xs font-semibold text-slate-500 flex items-center gap-1">
                 {selectedItr === 'itr1' ? (
                   <span className="flex items-center gap-1 text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
-                    <Sparkles className="h-3 w-3 text-blue-500" />
                     For resident individuals with gross income ≤ ₹50L
                   </span>
                 ) : (
                   <span className="flex items-center gap-1 text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
-                    <Sparkles className="h-3 w-3 text-amber-500" />
                     For individuals with capital gains, foreign assets, or salary &gt; ₹50L
                   </span>
                 )}
@@ -469,7 +465,7 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                 {activeCompletedCount > 0 && (
                   <button 
                     onClick={resetProgress}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-600 font-semibold cursor-pointer transition-all active:scale-95"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-xs text-slate-600 font-semibold cursor-pointer transition-colors"
                   >
                     <RefreshCw className="h-3 w-3 text-slate-400" />
                     <span>Reset</span>
@@ -482,11 +478,11 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
             <div className="px-6 py-2 bg-slate-50/50 border-b border-slate-100 flex gap-1 overflow-x-auto scrollbar-none text-xs">
               <button
                 onClick={() => setActiveTab('all')}
-                className={`px-3 py-1.5 font-semibold rounded-lg transition-all ${
-                  activeTab === 'all' 
-                    ? 'bg-blue-600 text-white shadow-xs' 
-                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
-                }`}
+                className={`px-3 py-1.5 font-semibold rounded-lg transition-colors ${
+ activeTab === 'all' 
+ ? 'bg-blue-600 text-white shadow-xs' 
+ : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
+ }`}
               >
                 All Steps
               </button>
@@ -494,11 +490,11 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                 <button
                   key={cat.id}
                   onClick={() => setActiveTab(cat.id)}
-                  className={`px-3 py-1.5 font-semibold rounded-lg whitespace-nowrap transition-all ${
-                    activeTab === cat.id 
-                      ? 'bg-blue-600 text-white shadow-xs' 
-                      : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
-                  }`}
+                  className={`px-3 py-1.5 font-semibold rounded-lg whitespace-nowrap transition-colors ${
+ activeTab === cat.id 
+ ? 'bg-blue-600 text-white shadow-xs' 
+ : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
+ }`}
                 >
                   {cat.id === 'prep' && '1. Prep'}
                   {cat.id === 'portal' && '2. Portal Entry'}
@@ -513,8 +509,8 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
               {displayedCategories.map((category) => (
                 <div key={category.id} className="space-y-3">
                   <div className="border-b border-slate-100 pb-1.5">
-                    <h3 className="text-sm font-bold text-slate-800">{category.name}</h3>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{category.description}</p>
+                    <h3 className="text-sm font-semibold text-slate-800">{category.name}</h3>
+                    <p className="text-xs text-slate-400 mt-0.5">{category.description}</p>
                   </div>
 
                   <div className="grid gap-3">
@@ -524,19 +520,19 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                         <div 
                           key={item.id}
                           onClick={() => toggleItem(item.id)}
-                          className={`flex items-start gap-3 p-4 rounded-xl border transition-all cursor-pointer select-none group ${
-                            isCompleted 
-                              ? 'bg-emerald-50/30 border-emerald-150 shadow-2xs' 
-                              : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/40'
-                          }`}
+                          className={`flex items-start gap-3 p-4 rounded-md border transition-colors cursor-pointer select-none group ${
+ isCompleted 
+ ? 'bg-emerald-50/30 border-emerald-150' 
+ : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/40'
+ }`}
                         >
                           {/* Checkbox */}
                           <div className="mt-0.5 shrink-0">
-                            <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all ${
-                              isCompleted 
-                                ? 'bg-emerald-500 border-emerald-600 text-white scale-100' 
-                                : 'border-slate-300 group-hover:border-slate-400 bg-white'
-                            }`}>
+                            <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
+ isCompleted 
+ ? 'bg-emerald-500 border-emerald-600 text-white scale-100' 
+ : 'border-slate-300 group-hover:border-slate-400 bg-white'
+ }`}>
                               {isCompleted && <Check className="w-3.5 h-3.5 stroke-[3px]" />}
                             </div>
                           </div>
@@ -544,20 +540,20 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                           {/* Text Detail */}
                           <div className="flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <h4 className={`text-xs font-bold leading-normal transition-colors ${
-                                isCompleted ? 'text-slate-500 line-through' : 'text-slate-800'
-                              }`}>
+                              <h4 className={`text-xs font-semibold leading-normal transition-colors ${
+ isCompleted ? 'text-slate-500 line-through' : 'text-slate-800'
+ }`}>
                                 {item.title}
                               </h4>
                               {item.officialRef && (
-                                <span className="text-[9px] font-mono px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded border border-slate-200">
+                                <span className="text-xs font-mono px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded border border-slate-200">
                                   {item.officialRef}
                                 </span>
                               )}
                             </div>
-                            <p className={`text-[11px] leading-relaxed transition-colors ${
-                              isCompleted ? 'text-slate-400' : 'text-slate-500'
-                            }`}>
+                            <p className={`text-xs leading-relaxed transition-colors ${
+ isCompleted ? 'text-slate-400' : 'text-slate-500'
+ }`}>
                               {item.description}
                             </p>
                             
@@ -567,7 +563,7 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                                   href={item.officialUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10px] text-blue-600 hover:text-blue-700 font-bold"
+                                  className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-semibold"
                                 >
                                   <span>Official Portal Link</span>
                                   <ExternalLink className="h-2.5 w-2.5" />
@@ -584,7 +580,7 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
             </div>
 
             {/* Footer with informational banner */}
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[10px] text-slate-500">
+            <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
               <div className="flex items-center gap-1.5">
                 <AlertCircle className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                 <span>Always verify details against official communication received on your registered email & phone number.</span>
@@ -594,7 +590,7 @@ export default function FilingGuide({ isOpen, onClose }: FilingGuideProps) {
                   href="https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1" 
                   target="_blank" 
                   rel="noopener noreferrer" 
-                  className="bg-white hover:bg-slate-100 text-slate-700 font-bold px-2 py-1 rounded-md border border-slate-200 inline-flex items-center gap-1 transition-colors cursor-pointer text-[9px]"
+                  className="bg-white hover:bg-slate-100 text-slate-700 font-semibold px-2 py-1 rounded-md border border-slate-200 inline-flex items-center gap-1 transition-colors cursor-pointer text-xs"
                 >
                   <span>Official Guidelines</span> <ExternalLink className="h-2.5 w-2.5" />
                 </a>
