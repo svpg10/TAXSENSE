@@ -1,5 +1,5 @@
 import React from 'react';
-import { HelpCircle, Info, ShieldAlert, Award, ArrowUpRight, TrendingUp, Sparkles, CheckCircle, ShieldCheck, Zap, Minus, Plus, RefreshCw, Layers } from 'lucide-react';
+import { HelpCircle, Info, ShieldAlert, Award, ArrowUpRight, TrendingUp, CheckCircle, ShieldCheck, Zap, Minus, Plus, RefreshCw, Layers } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTaxStore } from '../store/useTaxStore';
 import { formatINR } from '../utils/taxCalculator';
@@ -21,7 +21,7 @@ export const ParamInfo: React.FC<{ text: string }> = ({ text }) => {
         <Info className="h-3.5 w-3.5 inline text-slate-400 hover:text-blue-500 transition-colors" />
       </button>
       {isOpen && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-slate-900 border border-slate-800 text-white text-[10px] font-medium rounded-lg shadow-xl leading-normal text-left z-50 pointer-events-none transition-all">
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-slate-900 border border-slate-800 text-white text-xs font-medium rounded-lg leading-normal text-left z-50 pointer-events-none transition-colors">
           <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
           {text}
         </div>
@@ -193,7 +193,7 @@ export default function DeductionCard() {
 
   if (isExtracting) {
     return (
-      <div id="deductions-card-skeleton" className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm text-slate-800 h-full flex flex-col justify-between animate-pulse">
+      <div id="deductions-card-skeleton" className="text-slate-800 h-full flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
             <div className="space-y-2">
@@ -203,7 +203,7 @@ export default function DeductionCard() {
             <div className="h-6 w-20 bg-slate-200 rounded-full" />
           </div>
 
-          <div className="flex gap-1.5 p-1 bg-slate-100 rounded-xl mb-5">
+          <div className="flex gap-1.5 p-1 bg-slate-100 rounded-md mb-5">
             <div className="h-7 flex-1 bg-white rounded-lg" />
             <div className="h-7 flex-1 bg-slate-200 rounded-lg" />
           </div>
@@ -223,79 +223,57 @@ export default function DeductionCard() {
   }
 
   return (
-    <div id="deductions-card" className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm text-slate-800 h-full flex flex-col justify-between transition-all">
+    <div id="deductions-card" className="text-ink-900">
       <div>
-        {/* Modern styled Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
-          <div>
-            <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-              <Award className="h-4.5 w-4.5 text-blue-600 shrink-0" />
-              Exemption Optimizer
-            </h3>
-            <p className="text-[11px] text-slate-400 font-medium">
-              {regimeOptimizer === 'OLD' ? 'Maximize Chapter VI-A deductions' : 'Leverage employer contributions & perks'}
-            </p>
-          </div>
-          <div className="text-right">
-            <span className="text-[10px] bg-blue-50 text-blue-700 font-mono font-bold px-2 py-0.5 rounded-md border border-blue-100 uppercase tracking-wide">
-              {regimeOptimizer === 'OLD' ? 'Sec VI-A' : 'Sec 80CCD'}
-            </span>
-          </div>
-        </div>
-
         {regimeOptimizer === 'OLD' ? (
           <div className="space-y-5 mt-4">
             {/* Top Control Panel: 3 rectangular regions side-by-side along a horizontal line */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4.5 items-stretch">
+            <div className="space-y-8">
               {/* Region 1: Regime Toggle Option */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+              <div className="flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2 flex items-center gap-1">
-                    <Layers className="h-3.5 w-3.5 text-slate-400" />
-                    Regime Selection
+                  <span className="text-xs font-semibold text-slate-400 block mb-2 flex items-center gap-1">
+                                        Plan for
                   </span>
-                  <div className="flex flex-col gap-1.5 text-xs font-semibold">
+                  <div className="inline-flex p-1 bg-field rounded-md gap-1 font-medium">
                     <button
                       onClick={() => setRegimeOptimizer('OLD')}
-                      className="w-full py-2 px-3 text-left rounded-lg transition-all cursor-pointer flex items-center justify-between gap-1.5 bg-neutral-900 text-white shadow-xs font-bold"
+                      className="py-1.5 px-4 rounded transition-colors cursor-pointer bg-white text-ink-900"
                     >
                       <span className="flex items-center gap-1.5">
-                        <Zap className="h-3 w-3 text-amber-400" />
                         <span>Old Regime (VI-A)</span>
                       </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      
                     </button>
                     <button
                       onClick={() => setRegimeOptimizer('NEW')}
-                      className="w-full py-2 px-3 text-left rounded-lg transition-all cursor-pointer flex items-center justify-between gap-1.5 bg-white border border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50/50"
+                      className="py-1.5 px-4 rounded transition-colors cursor-pointer text-ink-500 hover:text-ink-900"
                     >
                       <span className="flex items-center gap-1.5">
-                        <Sparkles className="h-3 w-3 text-slate-400" />
                         <span>New Regime (NPS Plan)</span>
                       </span>
                     </button>
                   </div>
                 </div>
-                <div className="text-[9.5px] text-slate-400 leading-snug mt-3">
-                  Quickly switch between tax system planning engines.
+                <div className="text-xs text-slate-400 leading-snug mt-3">
+                  Switch to see what each regime lets you claim.
                 </div>
               </div>
 
-              {/* Region 2: Deduction Health Meter Panel */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+              {/* Region 2: How much of each limit you use Meter Panel */}
+              <div className="flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                      <Layers className="h-3.5 w-3.5 text-slate-400" />
-                      Deduction Health
+                    <span className="text-xs font-semibold text-slate-400 flex items-center gap-1">
+                                            How much of each limit you use
                     </span>
-                    <span className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-sm ${
-                      standardShedPct >= 100 
-                        ? 'bg-emerald-100 text-emerald-800' 
-                        : standardShedPct >= 50 
-                          ? 'bg-blue-100 text-blue-800' 
-                          : 'bg-amber-100 text-amber-800'
-                    }`}>
+                    <span className={`text-xs font-mono font-semibold px-1.5 py-0.5 rounded-sm ${
+ standardShedPct >= 100 
+ ? 'bg-emerald-100 text-emerald-800' 
+ : standardShedPct >= 50 
+ ? 'bg-blue-100 text-blue-800' 
+ : 'bg-amber-100 text-amber-800'
+ }`}>
                       {standardShedPct}% Optimized
                     </span>
                   </div>
@@ -305,17 +283,17 @@ export default function DeductionCard() {
                     <div className="h-3 bg-slate-200 rounded-full overflow-hidden flex border border-slate-300/40">
                       <div 
                         title={`80C: ${formatINR(val80C)}`}
-                        className="h-full bg-blue-500 transition-all duration-300 first:rounded-l-full last:rounded-r-full"
+                        className="h-full bg-blue-500 transition-colors first:rounded-l-full last:rounded-r-full"
                         style={{ width: `${(val80C / standardShedLimit) * 100}%` }}
                       />
                       <div 
                         title={`80D: ${formatINR(val80D)}`}
-                        className="h-full bg-emerald-500 transition-all duration-300 first:rounded-l-full last:rounded-r-full border-l border-slate-50"
+                        className="h-full bg-emerald-500 transition-colors first:rounded-l-full last:rounded-r-full border-l border-slate-50"
                         style={{ width: `${(val80D / standardShedLimit) * 100}%` }}
                       />
                       <div 
                         title={`NPS: ${formatINR(valNPS)}`}
-                        className="h-full bg-violet-500 transition-all duration-300 first:rounded-l-full last:rounded-r-full border-l border-slate-50"
+                        className="h-full bg-violet-500 transition-colors first:rounded-l-full last:rounded-r-full border-l border-slate-50"
                         style={{ width: `${(valNPS / standardShedLimit) * 100}%` }}
                       />
                     </div>
@@ -323,36 +301,36 @@ export default function DeductionCard() {
                     {/* Extra Detailed Info Bars for category utilization */}
                     <div className="space-y-1.5 border-t border-slate-150/60 pt-2.5">
                       <div>
-                        <div className="flex justify-between text-[9px] font-bold text-slate-500 font-mono mb-0.5">
+                        <div className="flex justify-between text-xs font-semibold text-slate-500 font-mono mb-0.5">
                           <span className="flex items-center gap-1">
                             <span className="w-1 h-1 rounded-full bg-blue-500" /> 80C Limit ₹1.5L
                           </span>
                           <span className="text-slate-700">{formatINR(val80C)} ({Math.round(pct80C)}%)</span>
                         </div>
                         <div className="h-1 bg-slate-200/60 rounded-full overflow-hidden">
-                          <div className="h-full bg-blue-500 rounded-full transition-all duration-350" style={{ width: `${pct80C}%` }} />
+                          <div className="h-full bg-blue-500 rounded-full transition-colors" style={{ width: `${pct80C}%` }} />
                         </div>
                       </div>
                       <div>
-                        <div className="flex justify-between text-[9px] font-bold text-slate-500 font-mono mb-0.5">
+                        <div className="flex justify-between text-xs font-semibold text-slate-500 font-mono mb-0.5">
                           <span className="flex items-center gap-1">
                             <span className="w-1 h-1 rounded-full bg-emerald-500" /> 80D Limit ₹75k
                           </span>
                           <span className="text-slate-700">{formatINR(val80D)} ({Math.round(pct80D)}%)</span>
                         </div>
                         <div className="h-1 bg-slate-200/60 rounded-full overflow-hidden">
-                          <div className="h-full bg-emerald-500 rounded-full transition-all duration-350" style={{ width: `${pct80D}%` }} />
+                          <div className="h-full bg-emerald-500 rounded-full transition-colors" style={{ width: `${pct80D}%` }} />
                         </div>
                       </div>
                       <div>
-                        <div className="flex justify-between text-[9px] font-bold text-slate-500 font-mono mb-0.5">
+                        <div className="flex justify-between text-xs font-semibold text-slate-500 font-mono mb-0.5">
                           <span className="flex items-center gap-1">
                             <span className="w-1 h-1 rounded-full bg-violet-500" /> NPS Limit ₹50k
                           </span>
                           <span className="text-slate-700">{formatINR(valNPS)} ({Math.round(pctNPS)}%)</span>
                         </div>
                         <div className="h-1 bg-slate-200/60 rounded-full overflow-hidden">
-                          <div className="h-full bg-violet-500 rounded-full transition-all duration-350" style={{ width: `${pctNPS}%` }} />
+                          <div className="h-full bg-violet-500 rounded-full transition-colors" style={{ width: `${pctNPS}%` }} />
                         </div>
                       </div>
                     </div>
@@ -360,43 +338,41 @@ export default function DeductionCard() {
                 </div>
 
                 {/* Dynamic bracket-based advise callout */}
-                <div className="mt-2 text-[10px] leading-relaxed text-slate-600 font-semibold border-t border-slate-100 pt-1.5">
+                <div className="mt-2 text-xs leading-relaxed text-slate-600 font-semibold border-t border-slate-100 pt-1.5">
                   {oldMarginalRate > 0 ? (
                     <span>
-                      Slab: <strong className="text-slate-800">{oldMarginalRateStr}</strong>. Savings: <strong className="text-blue-700 font-extrabold">{formatINR(estimatedCashSaved)}</strong>!
+                      Slab: <strong className="text-slate-800">{oldMarginalRateStr}</strong>. Savings: <strong className="text-blue-700 font-semibold">{formatINR(estimatedCashSaved)}</strong>
                     </span>
                   ) : (
-                    <span className="text-slate-500">No slab tax. Exemptions maximized!</span>
+                    <span className="text-slate-500">No slab tax at this income</span>
                   )}
                 </div>
               </div>
 
               {/* Region 3: 80C, 80D Section Tags (Interactive Tabs) & Presets */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+              <div className="flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2 flex items-center gap-1">
-                    <Layers className="h-3.5 w-3.5 text-slate-400" />
-                    Exemption Category
+                  <span className="text-xs font-semibold text-slate-400 block mb-2 flex items-center gap-1">
+                                        Section
                   </span>
                   
-                  {/* Tab selection for focused editing (highly responsive to prevent horizontal squishing) */}
-                  <div className="grid grid-cols-2 xs:grid-cols-3 xl:grid-cols-5 gap-1 bg-white border border-slate-200/60 p-1 rounded-lg text-[10px] font-bold">
+                  <div className="grid grid-cols-2 xs:grid-cols-3 xl:grid-cols-5 gap-1 text-xs font-semibold">
                     {([
-                      { id: '80C', label: '80C' },
-                      { id: '80D', label: '80D' },
-                      { id: 'HRA', label: 'HRA' },
-                      { id: 'NPS', label: '80CCD' },
-                      { id: 'OTHER_SEC', label: 'Other' }
+                      { id: '80C', label: '80C', dot: 'border-b-cat-invest' },
+                      { id: '80D', label: '80D', dot: 'border-b-cat-health' },
+                      { id: 'HRA', label: 'HRA', dot: 'border-b-cat-home' },
+                      { id: 'NPS', label: '80CCD', dot: 'border-b-cat-invest' },
+                      { id: 'OTHER_SEC', label: 'Other', dot: 'border-b-cat-other' }
                     ] as const).map((tab) => (
                       <button
                         id={`tab-deductions-${tab.id}`}
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`py-1 px-0.5 text-center font-bold rounded-md transition-all cursor-pointer truncate ${
-                          activeTab === tab.id
-                            ? 'bg-neutral-900 text-white shadow-xs'
-                            : 'bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100/50'
-                        }`}
+                        className={`-mb-px py-2 px-3 whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+ activeTab === tab.id
+ ? 'border-brand-600 text-ink-900'
+ : 'border-transparent text-ink-500 hover:text-ink-900'
+ }`}
                       >
                         {tab.label}
                       </button>
@@ -404,37 +380,36 @@ export default function DeductionCard() {
                   </div>
                 </div>
 
-                {/* Quick One-Click Optimizer Presets inside Category box (highly responsive) */}
                 <div className="mt-2.5">
-                  <div className="grid grid-cols-2 xs:grid-cols-4 gap-1">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => applyPreset('standard')}
-                      className="py-1 px-0.5 bg-white hover:bg-slate-100 border border-slate-200 text-[9px] font-bold text-slate-600 rounded-md text-center transition-all cursor-pointer"
+                      className="py-1.5 px-3 border border-ink-900/15 hover:border-ink-900/40 text-sm text-ink-700 rounded-md transition-colors cursor-pointer"
                       title="Apply Standard Profile Deductions"
                     >
-                      Corp
+                      Typical
                     </button>
                     <button
                       type="button"
                       onClick={() => applyPreset('aggressive')}
-                      className="py-1 px-0.5 bg-blue-50/50 hover:bg-blue-100/60 border border-blue-200 text-[9px] font-bold text-blue-700 rounded-md text-center transition-all cursor-pointer"
+                      className="py-1.5 px-3 border border-ink-900/15 hover:border-ink-900/40 text-sm text-ink-700 rounded-md transition-colors cursor-pointer"
                       title="Apply Aggressive Exemption Strategy"
                     >
-                      Aggr
+                      Higher
                     </button>
                     <button
                       type="button"
                       onClick={() => applyPreset('maximize')}
-                      className="py-1 px-0.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[9px] font-bold text-emerald-700 rounded-md text-center transition-all cursor-pointer"
+                      className="py-1.5 px-3 border border-ink-900/15 hover:border-ink-900/40 text-sm text-ink-700 rounded-md transition-colors cursor-pointer"
                       title="Max Out All Sections"
                     >
-                      Max
+                      Maximum
                     </button>
                     <button
                       type="button"
                       onClick={() => applyPreset('reset')}
-                      className="py-1 px-0.5 bg-rose-50/40 hover:bg-rose-100/50 border border-rose-200 text-[9px] font-bold text-rose-700 rounded-md text-center transition-all cursor-pointer"
+                      className="py-1.5 px-3 border border-ink-900/15 hover:border-ink-900/40 text-sm text-ink-700 rounded-md transition-colors cursor-pointer"
                       title="Clear All Exemptions"
                     >
                       Clear
@@ -445,8 +420,7 @@ export default function DeductionCard() {
             </div>
 
             {/* Below Top Control Panel: Focused Sliders */}
-            <div className="bg-slate-50/10 border border-slate-150 rounded-xl p-4.5">
-              {/* Focused Tab Content with Premium Interactive Controls */}
+            <div className="">
               <div className="space-y-4 min-h-[220px]">
                 <AnimatePresence mode="wait">
                   {activeTab === '80C' && (
@@ -461,12 +435,12 @@ export default function DeductionCard() {
                       <div className="space-y-4">
                         <div className="flex justify-between items-start gap-4">
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-xs font-bold text-slate-700 flex flex-wrap items-center gap-1.5 uppercase tracking-wider">
+                            <h4 className="text-xs font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 ">
                               Section 80C Exemptions
-                              <span className="text-[8px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
+                              <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
                               <ParamInfo text="Includes Employee Provident Fund (EPF), PPF, ELSS Tax Saver Funds, Life Insurance Premium, home loan principal repayment, and children's school tuition fees." />
                             </h4>
-                            <p className="text-[10px] text-slate-400 font-medium mt-0.5">EPF, PPF, ELSS, Insurance, Home Principal</p>
+                            <p className="text-xs text-slate-400 font-medium mt-0.5">EPF, PPF, ELSS, Insurance, Home Principal</p>
                           </div>
                           
                           {/* Live Text Field + Numeric formatting */}
@@ -478,18 +452,18 @@ export default function DeductionCard() {
                               value={val80C || ''}
                               onChange={(e) => handleTextInputChange('80C', LIMIT_80C, e.target.value)}
                               placeholder="0"
-                              className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
+                              className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
                             />
                           </div>
                         </div>
 
                         {/* Styled slider track */}
-                        <div className="space-y-2 bg-slate-50/50 border border-slate-100 p-3 rounded-xl">
+                        <div className="space-y-2">
                           <div className="flex items-center gap-3">
                             <button 
                               type="button"
                               onClick={() => setDeductionPreset('80C', Math.max(0, val80C - 5000))}
-                              className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                              className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
@@ -506,64 +480,62 @@ export default function DeductionCard() {
                             <button 
                               type="button"
                               onClick={() => setDeductionPreset('80C', Math.min(LIMIT_80C, val80C + 5000))}
-                              className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                              className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
-                          <div className="flex justify-between text-[9px] text-slate-400 font-mono font-semibold">
+                          <div className="flex justify-between text-xs text-slate-400 font-mono font-semibold">
                             <span>₹0</span>
                             <span>₹75K (50%)</span>
-                            <span className="font-bold text-slate-500">₹1.5L Limit</span>
+                            <span className="font-semibold text-slate-500">₹1.5L Limit</span>
                           </div>
                         </div>
 
-                        {/* Quick Preset Buttons - Super Convenient */}
                         <div className="flex gap-1.5 flex-wrap pt-0.5">
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80C', 0)}
-                            className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                            className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                           >
                             Reset
                           </button>
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80C', 50000)}
-                            className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                            className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                           >
                             ₹50K (PPF)
                           </button>
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80C', 100000)}
-                            className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                            className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                           >
                             ₹1.0L (ELSS)
                           </button>
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80C', LIMIT_80C)}
-                            className="text-[9px] font-bold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                            className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
                           >
-                            <Zap className="h-2.5 w-2.5 animate-pulse" />
+                            <Zap className="h-2.5 w-2.5" />
                             Max out (1.5L)
                           </button>
                         </div>
                       </div>
 
                       <div className="flex flex-col justify-center">
-                        <div className="p-4 bg-blue-50/50 border border-blue-150 rounded-2xl h-full flex flex-col justify-center space-y-3 shadow-2xs">
-                          <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <Sparkles className="h-4 w-4 text-blue-600" />
+                        <div className="pl-4 border-l-2 border-blue-300 h-full flex flex-col justify-center space-y-3">
+                          <span className="text-xs font-semibold text-blue-800 flex items-center gap-1.5">
                             Exemption Breakdown
                           </span>
-                          <p className="text-[11px] font-medium text-slate-600 leading-relaxed">
-                            💡 <strong>Tax Savings Tip:</strong> Your employer's mandatory EPF deduction is pre-counted here. Make voluntary PPF transfers or tax-saver <strong>ELSS mutual funds</strong> to shield the leftover room!
+                          <p className="text-xs font-medium text-slate-600 leading-relaxed">
+                            <strong>Tax Savings Tip:</strong> Your employer's mandatory EPF deduction is pre-counted here. Make voluntary PPF transfers or tax-saver <strong>ELSS mutual funds</strong> to shield the leftover room.
                           </p>
-                          <div className="border-t border-blue-100 pt-2.5 flex justify-between items-center text-[10px] text-slate-500 font-semibold">
+                          <div className="border-t border-blue-100 pt-2.5 flex justify-between items-center text-xs text-slate-500 font-semibold">
                             <span>Slab Savings Rate</span>
-                            <span className="font-mono text-blue-700 font-extrabold">{oldMarginalRateStr} (Approx)</span>
+                            <span className="font-mono text-blue-700 font-semibold">{oldMarginalRateStr} (Approx)</span>
                           </div>
                         </div>
                       </div>
@@ -582,12 +554,12 @@ export default function DeductionCard() {
                     <div className="space-y-4">
                       <div className="flex justify-between items-start gap-4">
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold text-slate-700 flex flex-wrap items-center gap-1.5 uppercase tracking-wider">
+                          <h4 className="text-xs font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 ">
                             Section 80D Health Premiums
-                            <span className="text-[8px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
                             <ParamInfo text="Deductions of up to ₹25,000 on medical insurance for self, spouse, and dependent children. Additional ₹50,000 limit available for parents who are senior citizens." />
                           </h4>
-                          <p className="text-[10px] text-slate-400 font-medium mt-0.5">Medical & Health Insurance Premiums</p>
+                          <p className="text-xs text-slate-400 font-medium mt-0.5">Medical & Health Insurance Premiums</p>
                         </div>
                         
                         {/* Live Text Field */}
@@ -599,17 +571,17 @@ export default function DeductionCard() {
                             value={val80D || ''}
                             onChange={(e) => handleTextInputChange('80D', LIMIT_80D, e.target.value)}
                             placeholder="0"
-                            className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
+                            className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-2 bg-slate-50/50 border border-slate-100 p-3 rounded-xl">
+                      <div className="space-y-2">
                         <div className="flex items-center gap-3">
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80D', Math.max(0, val80D - 2500))}
-                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -626,15 +598,15 @@ export default function DeductionCard() {
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80D', Math.min(LIMIT_80D, val80D + 2500))}
-                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
-                        <div className="flex justify-between text-[9px] text-slate-400 font-mono font-semibold">
+                        <div className="flex justify-between text-xs text-slate-400 font-mono font-semibold">
                           <span>₹0</span>
                           <span>₹25K (Self/Family)</span>
-                          <span className="font-bold text-slate-500">₹75K Limit</span>
+                          <span className="font-semibold text-slate-500">₹75K Limit</span>
                         </div>
                       </div>
 
@@ -643,28 +615,28 @@ export default function DeductionCard() {
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80D', 0)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           Reset
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80D', 25000)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           ₹25K (Family Only)
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80D', 50000)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           ₹50K (Parents Only)
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80D', LIMIT_80D)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                          className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
                         >
                           <Zap className="h-2.5 w-2.5" />
                           Max out (75K)
@@ -673,13 +645,13 @@ export default function DeductionCard() {
                     </div>
 
                     <div className="flex flex-col justify-center">
-                      <div className="p-4 bg-slate-50 border border-slate-150 rounded-2xl h-full flex flex-col justify-center space-y-3 shadow-2xs">
-                        <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="h-full flex flex-col justify-center space-y-3">
+                        <span className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
                           <ShieldCheck className="h-4 w-4 text-emerald-600" />
                           Health Shield Profile
                         </span>
-                        <p className="text-[11px] font-medium text-slate-600 leading-relaxed">
-                          🛡️ Self limits are capped at <strong>₹25,000</strong>. Adding premiums paid for <strong>senior citizen parents</strong> unlocks an additional <strong>₹50,000</strong> allowance.
+                        <p className="text-xs font-medium text-slate-600 leading-relaxed">
+                          Self limits are capped at <strong>₹25,000</strong>. Adding premiums paid for <strong>senior citizen parents</strong> unlocks an additional <strong>₹50,000</strong> allowance.
                         </p>
                       </div>
                     </div>
@@ -698,12 +670,12 @@ export default function DeductionCard() {
                     <div className="space-y-4">
                       <div className="flex justify-between items-start gap-4">
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold text-slate-700 flex flex-wrap items-center gap-1.5 uppercase tracking-wider">
+                          <h4 className="text-xs font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 ">
                             House Rent Allowance (HRA)
-                            <span className="text-[8px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
                             <ParamInfo text="Exempt portion under Section 10(13A). Based on rent receipts. Under the Old Regime, HRA is highly exempt; in the New Regime, it is entirely disallowed." />
                           </h4>
-                          <p className="text-[10px] text-slate-400 font-medium mt-0.5">Exempt portion of rent paid</p>
+                          <p className="text-xs text-slate-400 font-medium mt-0.5">Exempt portion of rent paid</p>
                         </div>
                         
                         {/* Live Text Field */}
@@ -715,17 +687,17 @@ export default function DeductionCard() {
                             value={valHRA || ''}
                             onChange={(e) => handleTextInputChange('HRA exemption', LIMIT_HRA, e.target.value)}
                             placeholder="0"
-                            className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
+                            className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-2 bg-slate-50/50 border border-slate-100 p-3 rounded-xl">
+                      <div className="space-y-2">
                         <div className="flex items-center gap-3">
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('HRA exemption', Math.max(0, valHRA - 10000))}
-                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -742,15 +714,15 @@ export default function DeductionCard() {
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('HRA exemption', Math.min(LIMIT_HRA, valHRA + 10000))}
-                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
-                        <div className="flex justify-between text-[9px] text-slate-400 font-mono font-semibold">
+                        <div className="flex justify-between text-xs text-slate-400 font-mono font-semibold">
                           <span>₹0</span>
                           <span>₹1.5L (Metro average)</span>
-                          <span className="font-bold text-slate-500">₹3.0L Target</span>
+                          <span className="font-semibold text-slate-500">₹3.0L Target</span>
                         </div>
                       </div>
 
@@ -759,28 +731,28 @@ export default function DeductionCard() {
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('HRA exemption', 0)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           Reset
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('HRA exemption', 60000)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           ₹60K (Non-Metro)
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('HRA exemption', 120000)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           ₹1.2L (Metro)
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('HRA exemption', LIMIT_HRA)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                          className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
                         >
                           <Zap className="h-2.5 w-2.5" />
                           Max out (3L)
@@ -789,12 +761,12 @@ export default function DeductionCard() {
                     </div>
 
                     <div className="flex flex-col justify-center">
-                      <div className="p-4 bg-amber-50/50 border border-amber-150 rounded-2xl h-full flex flex-col justify-center space-y-3 shadow-2xs">
-                        <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="pl-4 border-l-2 border-amber-300 h-full flex flex-col justify-center space-y-3">
+                        <span className="text-xs font-semibold text-amber-800 flex items-center gap-1.5">
                           <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" />
                           HRA Policy Note
                         </span>
-                        <p className="text-[11px] font-medium text-slate-600 leading-relaxed">
+                        <p className="text-xs font-medium text-slate-600 leading-relaxed">
                           <strong>Disallowed in New Regime:</strong> HRA exemptions can only be claimed if you elect the Old Tax Regime. In the New Regime, your full HRA is completely taxable.
                         </p>
                       </div>
@@ -814,12 +786,12 @@ export default function DeductionCard() {
                     <div className="space-y-4">
                       <div className="flex justify-between items-start gap-4">
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold text-slate-700 flex flex-wrap items-center gap-1.5 uppercase tracking-wider">
+                          <h4 className="text-xs font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 ">
                             Section 80CCD(1B) NPS
-                            <span className="text-[8px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 normal-case shrink-0">Old regime only</span>
                             <ParamInfo text="Voluntary contributions to National Pension System (NPS Tier 1). Offers an exclusive tax shelter of ₹50,000 completely separate from the standard ₹1.5L limit under 80C." />
                           </h4>
-                          <p className="text-[10px] text-slate-400 font-medium mt-0.5">Voluntary Pension Scheme contributions</p>
+                          <p className="text-xs text-slate-400 font-medium mt-0.5">Voluntary Pension Scheme contributions</p>
                         </div>
                         
                         {/* Live Text Field */}
@@ -831,17 +803,17 @@ export default function DeductionCard() {
                             value={valNPS || ''}
                             onChange={(e) => handleTextInputChange('80CCD(1B)', LIMIT_NPS, e.target.value)}
                             placeholder="0"
-                            className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
+                            className="w-full pl-5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-2 bg-slate-50/50 border border-slate-100 p-3 rounded-xl">
+                      <div className="space-y-2">
                         <div className="flex items-center gap-3">
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80CCD(1B)', Math.max(0, valNPS - 5000))}
-                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -858,15 +830,15 @@ export default function DeductionCard() {
                           <button 
                             type="button"
                             onClick={() => setDeductionPreset('80CCD(1B)', Math.min(LIMIT_NPS, valNPS + 5000))}
-                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer shadow-2xs"
+                            className="p-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-md transition-colors cursor-pointer"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
-                        <div className="flex justify-between text-[9px] text-slate-400 font-mono font-semibold">
+                        <div className="flex justify-between text-xs text-slate-400 font-mono font-semibold">
                           <span>₹0</span>
                           <span>₹25K (50%)</span>
-                          <span className="font-bold text-slate-500">₹50K Limit</span>
+                          <span className="font-semibold text-slate-500">₹50K Limit</span>
                         </div>
                       </div>
 
@@ -875,43 +847,42 @@ export default function DeductionCard() {
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80CCD(1B)', 0)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           Reset
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80CCD(1B)', 20000)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           ₹20K
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80CCD(1B)', 35000)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
+                          className="text-xs font-semibold px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors cursor-pointer"
                         >
                           ₹35K
                         </button>
                         <button 
                           type="button"
                           onClick={() => setDeductionPreset('80CCD(1B)', LIMIT_NPS)}
-                          className="text-[9px] font-bold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                          className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md text-emerald-700 transition-colors cursor-pointer flex items-center gap-1 ml-auto"
                         >
-                          <Zap className="h-2.5 w-2.5 animate-pulse" />
+                          <Zap className="h-2.5 w-2.5" />
                           Max out (50K)
                         </button>
                       </div>
                     </div>
 
                     <div className="flex flex-col justify-center">
-                      <div className="p-4 bg-slate-100 border border-slate-200 rounded-2xl h-full flex flex-col justify-center space-y-3 shadow-2xs">
-                        <span className="text-[10px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                          <Sparkles className="h-4 w-4 text-violet-600" />
+                      <div className="h-full flex flex-col justify-center space-y-3">
+                        <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                           NPS Power-Up Info
                         </span>
-                        <p className="text-[11px] font-medium text-slate-600 leading-relaxed">
-                          📈 NPS investments are superpowered: They give you an extra <strong>₹50,000</strong> tax deduction that is completely outside the ₹1.5 Lakhs 80C limit!
+                        <p className="text-xs font-medium text-slate-600 leading-relaxed">
+                          NPS gives you an extra <strong>₹50,000</strong> tax deduction that is completely outside the ₹1.5 Lakhs 80C limit.
                         </p>
                       </div>
                     </div>
@@ -927,29 +898,29 @@ export default function DeductionCard() {
                     transition={{ duration: 0.12 }}
                     className="space-y-4 max-h-[300px] overflow-y-auto pr-1"
                   >
-                    <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-100 pb-1.5 mb-1.5">
+                    <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold border-b border-slate-100 pb-1.5 mb-1.5">
                       <Award className="w-3.5 h-3.5 text-blue-600" />
                       <span>Other Individual Deductions (2-Column Grid Layout)</span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* 80CCD(2) - Employer NPS */}
-                      <div className="space-y-1.5 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100">
-                        <div className="flex justify-between items-center text-[11px] gap-2">
-                          <span className="font-bold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between items-center text-xs gap-2">
+                          <span className="font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             80CCD(2) Employer NPS
-                            <span className="text-[7.5px] bg-emerald-50 text-emerald-700 font-extrabold px-1.5 py-0.5 rounded border border-emerald-150 shrink-0 uppercase tracking-wide">Old & New</span>
-                            <ParamInfo text="Deduction on employer's match up to 14% of basic salary. This is extremely unique because it is allowed in BOTH the Old and New regimes!" />
+                            <span className="text-xs bg-emerald-50 text-emerald-700 font-semibold px-1.5 py-0.5 rounded border border-emerald-150 shrink-0 tracking-wide">Old & New</span>
+                            <ParamInfo text="Employer NPS contribution. Allowed in both regimes: up to 14% of basic salary in the new regime, 10% in the old." />
                           </span>
                           <div className="relative w-28 shrink-0">
-                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                             <input 
                               type="text"
                               inputMode="numeric"
                               value={val80CCD2 || ''}
                               onChange={(e) => handleTextInputChange('80CCD(2)', LIMIT_80CCD2 || 150000, e.target.value)}
                               placeholder="0"
-                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono font-bold text-right text-slate-800"
+                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800"
                             />
                           </div>
                         </div>
@@ -962,29 +933,29 @@ export default function DeductionCard() {
                           onChange={(e) => handleSliderChange('80CCD(2)', LIMIT_80CCD2 || 150000, e.target.value)}
                           className="w-full accent-neutral-900 h-1 bg-slate-200 appearance-none cursor-pointer rounded"
                         />
-                        <div className="flex justify-between text-[8px] text-slate-400 font-semibold font-mono">
+                        <div className="flex justify-between text-xs text-slate-400 font-semibold font-mono">
                           <span>₹0</span>
                           <span>Max 14% of Basic ({formatINR(LIMIT_80CCD2)})</span>
                         </div>
                       </div>
 
                       {/* 80GG - Rent paid without HRA */}
-                      <div className="space-y-1.5 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100">
-                        <div className="flex justify-between items-center text-[11px] gap-2">
-                          <span className="font-bold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between items-center text-xs gap-2">
+                          <span className="font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             80GG Rent (No HRA)
-                            <span className="text-[7.5px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 uppercase tracking-wide">Old only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 tracking-wide">Old only</span>
                             <ParamInfo text="Claim rent paid if HRA is not part of your salary stack. Capped at ₹5,000/month (₹60,000/year)." />
                           </span>
                           <div className="relative w-28 shrink-0">
-                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                             <input 
                               type="text"
                               inputMode="numeric"
                               value={val80GG || ''}
                               onChange={(e) => handleTextInputChange('80GG', LIMIT_80GG, e.target.value)}
                               placeholder="0"
-                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono font-bold text-right text-slate-800"
+                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800"
                             />
                           </div>
                         </div>
@@ -1000,22 +971,22 @@ export default function DeductionCard() {
                       </div>
 
                       {/* 80E - Education Loan Interest */}
-                      <div className="space-y-1.5 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100">
-                        <div className="flex justify-between items-center text-[11px] gap-2">
-                          <span className="font-bold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between items-center text-xs gap-2">
+                          <span className="font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             80E Education Loan Int.
-                            <span className="text-[7.5px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 uppercase tracking-wide">Old only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 tracking-wide">Old only</span>
                             <ParamInfo text="Deduct the entire interest paid on higher education loans for self, spouse or children with no maximum ceiling." />
                           </span>
                           <div className="relative w-28 shrink-0">
-                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                             <input 
                               type="text"
                               inputMode="numeric"
                               value={val80E || ''}
                               onChange={(e) => handleTextInputChange('80E', LIMIT_80E, e.target.value)}
                               placeholder="0"
-                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono font-bold text-right text-slate-800"
+                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800"
                             />
                           </div>
                         </div>
@@ -1031,22 +1002,22 @@ export default function DeductionCard() {
                       </div>
 
                       {/* 80EEA - First-time buyer interest */}
-                      <div className="space-y-1.5 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100">
-                        <div className="flex justify-between items-center text-[11px] gap-2">
-                          <span className="font-bold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between items-center text-xs gap-2">
+                          <span className="font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             80EEA Home Loan Interest
-                            <span className="text-[7.5px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 uppercase tracking-wide">Old only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 tracking-wide">Old only</span>
                             <ParamInfo text="Deduction of up to ₹1,50,000 for interest on housing loans for first-time home buyers." />
                           </span>
                           <div className="relative w-28 shrink-0">
-                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                             <input 
                               type="text"
                               inputMode="numeric"
                               value={val80EEA || ''}
                               onChange={(e) => handleTextInputChange('80EEA', LIMIT_80EEA, e.target.value)}
                               placeholder="0"
-                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono font-bold text-right text-slate-800"
+                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800"
                             />
                           </div>
                         </div>
@@ -1062,22 +1033,22 @@ export default function DeductionCard() {
                       </div>
 
                       {/* 80TTA / 80TTB - Savings Interest */}
-                      <div className="space-y-1.5 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100">
-                        <div className="flex justify-between items-center text-[11px] gap-2">
-                          <span className="font-bold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between items-center text-xs gap-2">
+                          <span className="font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             80TTA Savings Int. (Non-Seniors)
-                            <span className="text-[7.5px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 uppercase tracking-wide">Old only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 tracking-wide">Old only</span>
                             <ParamInfo text="Deduction up to ₹10,000 on savings interest for taxpayers below 60 years old." />
                           </span>
                           <div className="relative w-28 shrink-0">
-                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                             <input 
                               type="text"
                               inputMode="numeric"
                               value={val80TTA || ''}
                               onChange={(e) => handleTextInputChange('80TTA', LIMIT_80TTA, e.target.value)}
                               placeholder="0"
-                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono font-bold text-right text-slate-800"
+                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800"
                             />
                           </div>
                         </div>
@@ -1092,22 +1063,22 @@ export default function DeductionCard() {
                         />
                       </div>
 
-                      <div className="space-y-1.5 bg-slate-50/50 p-2.5 rounded-lg border border-slate-100">
-                        <div className="flex justify-between items-center text-[11px] gap-2">
-                          <span className="font-bold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between items-center text-xs gap-2">
+                          <span className="font-semibold text-slate-700 flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             80TTB Senior Savings/FD Int.
-                            <span className="text-[7.5px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 uppercase tracking-wide">Old only</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 font-semibold px-1.5 py-0.5 rounded border border-slate-200 shrink-0 tracking-wide">Old only</span>
                             <ParamInfo text="Exemption up to ₹50,000 on both savings and FD interest for seniors (60+ years)." />
                           </span>
                           <div className="relative w-28 shrink-0">
-                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                            <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                             <input 
                               type="text"
                               inputMode="numeric"
                               value={val80TTB || ''}
                               onChange={(e) => handleTextInputChange('80TTB', LIMIT_80TTB, e.target.value)}
                               placeholder="0"
-                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono font-bold text-right text-slate-800"
+                              className="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800"
                             />
                           </div>
                         </div>
@@ -1129,22 +1100,22 @@ export default function DeductionCard() {
 
             {/* Running Subtotals Summary Container */}
             <div className="border-t border-slate-100 pt-3.5 mt-4 space-y-3">
-              <div className="flex justify-between items-center bg-slate-50 border border-slate-200 p-3 rounded-xl shadow-2xs">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">Total Exemption Shelter (Old)</span>
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-semibold text-slate-700 tracking-wide">Total Exemption Shelter (Old)</span>
                 <motion.span
                   key={totalClaimed}
                   initial={{ scale: 1.05 }}
                   animate={{ scale: 1 }}
-                  className="font-mono font-extrabold text-blue-700 text-sm bg-blue-50/80 border border-blue-100 px-2 py-1 rounded-lg"
+                  className="font-mono font-semibold text-blue-700 text-sm bg-blue-50/80 border border-blue-100 px-2 py-1 rounded-lg"
                 >
                   {formatINR(totalClaimed)}
                 </motion.span>
               </div>
 
-              <div className="flex items-start gap-2 p-3 bg-amber-50/60 border border-amber-200/80 rounded-xl text-[10.5px] text-amber-850 leading-normal">
+              <div className="pl-4 border-l-2 border-amber-300 flex items-start gap-2 text-xs text-amber-850 leading-normal">
                 <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
                 <span>
-                  Under the <strong>New Regime</strong>, normal exemptions (80C, 80D, rent) are disallowed. Toggle the <strong>New Regime</strong> planner above to unlock employer-matching NPS structures!
+                  Under the <strong>New Regime</strong>, normal exemptions (80C, 80D, rent) are disallowed. Toggle the <strong>New Regime</strong> planner above to unlock employer-matching NPS structures.
                 </span>
               </div>
             </div>
@@ -1159,18 +1130,17 @@ export default function DeductionCard() {
             className="space-y-5 mt-4"
           >
             {/* Top Control Panel: 3 rectangular regions side-by-side along a horizontal line */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4.5 items-stretch">
+            <div className="space-y-8">
               {/* Region 1: Regime Toggle Option */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+              <div className="flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2 flex items-center gap-1">
-                    <Layers className="h-3.5 w-3.5 text-slate-400" />
-                    Regime Selection
+                  <span className="text-xs font-semibold text-slate-400 block mb-2 flex items-center gap-1">
+                                        Plan for
                   </span>
-                  <div className="flex flex-col gap-1.5 text-xs font-semibold">
+                  <div className="inline-flex p-1 bg-field rounded-md gap-1 font-medium">
                     <button
                       onClick={() => setRegimeOptimizer('OLD')}
-                      className="w-full py-2 px-3 text-left rounded-lg transition-all cursor-pointer flex items-center justify-between gap-1.5 bg-white border border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50/50"
+                      className="py-1.5 px-4 rounded transition-colors cursor-pointer text-ink-500 hover:text-ink-900"
                     >
                       <span className="flex items-center gap-1.5">
                         <Zap className="h-3 w-3 text-slate-400" />
@@ -1179,121 +1149,118 @@ export default function DeductionCard() {
                     </button>
                     <button
                       onClick={() => setRegimeOptimizer('NEW')}
-                      className="w-full py-2 px-3 text-left rounded-lg transition-all cursor-pointer flex items-center justify-between gap-1.5 bg-neutral-900 text-white shadow-xs font-bold"
+                      className="py-1.5 px-4 rounded transition-colors cursor-pointer bg-white text-ink-900"
                     >
                       <span className="flex items-center gap-1.5">
-                        <Sparkles className="h-3 w-3 text-amber-400" />
                         <span>New Regime (NPS Plan)</span>
                       </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      
                     </button>
                   </div>
                 </div>
-                <div className="text-[9.5px] text-slate-400 leading-snug mt-3">
-                  Quickly switch between tax system planning engines.
+                <div className="text-xs text-slate-400 leading-snug mt-3">
+                  Switch to see what each regime lets you claim.
                 </div>
               </div>
 
               {/* Region 2: New Regime Automatic Benefits Summary */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs text-xs">
+              <div className="flex flex-col justify-between text-xs">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Automatic System Allowances</span>
+                  <span className="text-xs font-semibold text-slate-400 block mb-2">Automatic System Allowances</span>
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between font-bold text-slate-700 py-0.5">
-                      <span className="flex items-center gap-1 text-[10px] font-semibold">
-                        ✔️ Standard Deduction
+                    <div className="flex items-center justify-between font-semibold text-slate-700 py-0.5">
+                      <span className="flex items-center gap-1 text-xs font-semibold">
+                        Standard Deduction
                         <ParamInfo text="Flat salary exemption automatically deducted. Budget 2024 upgraded this allowance from ₹50,000 to ₹75,000 under the New Regime." />
                       </span>
-                      <span className="font-mono font-extrabold text-slate-800">{formatINR(75000)}</span>
+                      <span className="font-mono font-semibold text-slate-800">{formatINR(75000)}</span>
                     </div>
-                    <div className="flex items-center justify-between font-bold text-slate-700 py-0.5 border-t border-slate-100 pt-1.5">
-                      <span className="flex items-center gap-1 text-[10px] font-semibold">
-                        ✔️ Marginal Tax Relief
+                    <div className="flex items-center justify-between font-semibold text-slate-700 py-0.5 border-t border-slate-100 pt-1.5">
+                      <span className="flex items-center gap-1 text-xs font-semibold">
+                        Marginal Tax Relief
                         <ParamInfo text="Ensures your incremental tax never exceeds your salary earnings above the ₹7,0,000 rebate threshold." />
                       </span>
-                      <span className="text-slate-400 text-[9px] italic font-semibold">Auto-Calculated</span>
+                      <span className="text-slate-400 text-xs font-semibold">Auto-Calculated</span>
                     </div>
                   </div>
                 </div>
-                <div className="text-[9.5px] text-slate-400 italic leading-snug mt-2">
-                  No Chapter VI-A investment proofs are needed for these!
+                <div className="text-xs text-slate-400 leading-snug mt-2">
+                  No Chapter VI-A investment proofs are needed for these.
                 </div>
               </div>
 
-              {/* Region 3: Smart Advisory Block */}
               <div className="flex flex-col justify-between">
                 {potentialSavings > 0 ? (
-                  <div className="bg-emerald-50 border border-emerald-150 text-emerald-800 p-4 rounded-xl flex-1 flex flex-col justify-between shadow-2xs">
+                  <div className="pl-4 border-l-2 border-emerald-300 text-emerald-800 flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <Sparkles className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                        <span className="text-xs font-semibold text-emerald-800">
                           NPS Strategy
                         </span>
                       </div>
-                      <p className="text-[10.5px] leading-relaxed font-semibold text-emerald-900">
-                        Structuring <strong>{formatINR(additionalNPSRoom)}</strong> as Corporate NPS saves <span className="text-emerald-700 font-extrabold">{formatINR(potentialSavings)}</span> in taxes!
+                      <p className="text-xs leading-relaxed font-semibold text-emerald-900">
+                        Structuring <strong>{formatINR(additionalNPSRoom)}</strong> as Corporate NPS saves <span className="text-emerald-700 font-semibold">{formatINR(potentialSavings)}</span> in taxes.
                       </p>
                     </div>
-                    <div className="text-[9px] text-emerald-600 font-bold mt-1">Immediate Cash Gain Available</div>
+                    <div className="text-xs text-emerald-600 font-semibold mt-1">Immediate Cash Gain Available</div>
                   </div>
                 ) : (
-                  <div className="bg-blue-50 border border-blue-150 text-blue-800 p-4 rounded-xl flex-1 flex flex-col justify-between shadow-2xs">
+                  <div className="pl-4 border-l-2 border-blue-300 text-blue-800 flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <CheckCircle className="h-4 w-4 text-blue-500 shrink-0" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-blue-800">
+                        <span className="text-xs font-semibold text-blue-800">
                           Fully Optimized
                         </span>
                       </div>
-                      <p className="text-[10.5px] leading-relaxed font-semibold text-blue-900">
+                      <p className="text-xs leading-relaxed font-semibold text-blue-900">
                         Your corporate structure maximizes Section 80CCD(2) contribution perfectly.
                       </p>
                     </div>
-                    <div className="text-[9px] text-blue-600 font-bold mt-1">Exemption stack fully optimized!</div>
+                    <div className="text-xs text-blue-600 font-semibold mt-1">All deductions are at their limits</div>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Info Banner about limited deductions */}
-            <div className="flex items-start gap-2.5 p-3.5 bg-blue-50/60 border border-blue-100 rounded-xl text-[10.5px] text-blue-800 leading-relaxed shadow-3xs">
+            <div className="pl-4 border-l-2 border-blue-300 flex items-start gap-2.5 text-xs text-blue-800 leading-relaxed">
               <Info className="h-4 w-4 shrink-0 mt-0.5 text-blue-600" />
               <span>
-                💡 <strong>New Regime Exemption Shield</strong>: Standard deductions like 80C (PPF/LIC), 80D (health), and rent/HRA are disallowed here. However, you can save taxes under the New Regime using these three exclusive, high-yield shelters:
+                <strong>How the new regime works</strong>: Standard deductions like 80C (PPF/LIC), 80D (health), and rent/HRA are disallowed here. However, you can save taxes under the New Regime using these three exclusive, high-yield shelters:
               </span>
             </div>
 
             {/* Below Top Control Panel: Three New Regime Interactive Levers */}
-            <div className="bg-white border border-slate-200 rounded-xl p-4.5 shadow-3xs space-y-4">
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Interactive New Regime Shelters</h4>
+            <div className="space-y-4">
+              <h4 className="text-xs font-semibold text-slate-900 ">Interactive New Regime Shelters</h4>
               
-              <div className="grid grid-cols-1 md:grid-cols-1 xl:grid-cols-3 gap-4.5">
+              <div className="divide-y divide-ink-900/10">
                 {/* Lever 1: 80CCD(2) Employer NPS */}
-                <div className="bg-blue-50/20 border border-blue-100 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+                <div className="pl-4 border-l-2 border-blue-300 space-y-2.5 flex flex-col justify-between">
                   <div className="space-y-2">
                     <div className="space-y-1">
                       <div className="min-w-0">
-                        <h5 className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex flex-wrap items-center gap-1">
+                        <h5 className="text-xs font-semibold text-slate-700 tracking-wide flex flex-wrap items-center gap-1">
                           Employer NPS (80CCD(2))
                           <ParamInfo text="Company contribution to your National Pension System account. Allowed up to 14% of basic salary." />
                         </h5>
-                        <p className="text-[9px] text-slate-400 mt-0.5 font-medium">Corporate retirement benefit match</p>
+                        <p className="text-xs text-slate-400 mt-0.5 font-medium">Corporate retirement benefit match</p>
                       </div>
                       <div className="relative w-full mt-1.5">
-                        <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                        <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                         <input
                           type="text"
                           inputMode="numeric"
                           value={val80CCD2 || ''}
                           onChange={(e) => handleTextInputChange('80CCD(2)', maxPotentialNPS || 150000, e.target.value)}
                           placeholder="0"
-                          className="w-full pl-4 pr-2 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-mono font-bold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full pl-4 pr-2 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 bg-white p-2 rounded-lg border border-slate-200/50">
+                    <div className="space-y-1.5">
                       <input
                         type="range"
                         min="0"
@@ -1303,7 +1270,7 @@ export default function DeductionCard() {
                         onChange={(e) => handleSliderChange('80CCD(2)', maxPotentialNPS || 150000, e.target.value)}
                         className="w-full accent-blue-600 h-1 bg-slate-200 rounded appearance-none cursor-pointer"
                       />
-                      <div className="flex justify-between text-[8px] text-slate-400 font-mono font-semibold">
+                      <div className="flex justify-between text-xs text-slate-400 font-mono font-semibold">
                         <span>₹0</span>
                         <span>Max 14% ({formatINR(maxPotentialNPS)})</span>
                       </div>
@@ -1314,45 +1281,45 @@ export default function DeductionCard() {
                     <button 
                       type="button"
                       onClick={() => setDeductionPreset('80CCD(2)', 0)}
-                      className="text-[8.5px] font-bold px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded text-slate-500 transition-colors cursor-pointer"
+                      className="text-xs font-semibold px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded text-slate-500 transition-colors cursor-pointer"
                     >
                       Reset
                     </button>
                     <button 
                       type="button"
                       onClick={() => setDeductionPreset('80CCD(2)', maxPotentialNPS)}
-                      className="text-[8.5px] font-bold px-2 py-0.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded text-blue-700 transition-colors flex items-center gap-0.5 cursor-pointer"
+                      className="text-xs font-semibold px-2 py-0.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded text-blue-700 transition-colors flex items-center gap-0.5 cursor-pointer"
                     >
-                      <Zap className="h-2 w-2 animate-pulse" /> Max Match
+                      <Zap className="h-2 w-2" /> Max Match
                     </button>
                   </div>
                 </div>
 
                 {/* Lever 2: 80CCH Agnipath Corpus Fund */}
-                <div className="bg-violet-50/20 border border-violet-100 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+                <div className="pl-4 border-l-2 border-violet-300 space-y-2.5 flex flex-col justify-between">
                   <div className="space-y-2">
                     <div className="space-y-1">
                       <div className="min-w-0">
-                        <h5 className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex flex-wrap items-center gap-1">
+                        <h5 className="text-xs font-semibold text-slate-700 tracking-wide flex flex-wrap items-center gap-1">
                           Agnipath Scheme (80CCH)
                           <ParamInfo text="Government-matching Agnipath scheme contribution for Agniveers. Fully tax-deductible in the New Regime." />
                         </h5>
-                        <p className="text-[9px] text-slate-400 mt-0.5 font-medium">Agniveer Corpus Fund shelter</p>
+                        <p className="text-xs text-slate-400 mt-0.5 font-medium">Agniveer Corpus Fund shelter</p>
                       </div>
                       <div className="relative w-full mt-1.5">
-                        <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                        <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                         <input
                           type="text"
                           inputMode="numeric"
                           value={val80CCH || ''}
                           onChange={(e) => handleTextInputChange('80CCH', LIMIT_80CCH, e.target.value)}
                           placeholder="0"
-                          className="w-full pl-4 pr-2 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-mono font-bold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                          className="w-full pl-4 pr-2 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 bg-white p-2 rounded-lg border border-violet-200/50">
+                    <div className="space-y-1.5">
                       <input
                         type="range"
                         min="0"
@@ -1362,7 +1329,7 @@ export default function DeductionCard() {
                         onChange={(e) => handleSliderChange('80CCH', LIMIT_80CCH, e.target.value)}
                         className="w-full accent-violet-600 h-1 bg-slate-200 rounded appearance-none cursor-pointer"
                       />
-                      <div className="flex justify-between text-[8px] text-slate-400 font-mono font-semibold">
+                      <div className="flex justify-between text-xs text-slate-400 font-mono font-semibold">
                         <span>₹0</span>
                         <span>Limit: {formatINR(LIMIT_80CCH)}</span>
                       </div>
@@ -1373,14 +1340,14 @@ export default function DeductionCard() {
                     <button 
                       type="button"
                       onClick={() => setDeductionPreset('80CCH', 0)}
-                      className="text-[8.5px] font-bold px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded text-slate-500 transition-colors cursor-pointer"
+                      className="text-xs font-semibold px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded text-slate-500 transition-colors cursor-pointer"
                     >
                       Reset
                     </button>
                     <button 
                       type="button"
                       onClick={() => setDeductionPreset('80CCH', 50000)}
-                      className="text-[8.5px] font-bold px-2 py-0.5 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded text-violet-700 transition-colors flex items-center gap-0.5 cursor-pointer"
+                      className="text-xs font-semibold px-2 py-0.5 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded text-violet-700 transition-colors flex items-center gap-0.5 cursor-pointer"
                     >
                       ₹50,000
                     </button>
@@ -1388,30 +1355,30 @@ export default function DeductionCard() {
                 </div>
 
                 {/* Lever 3: section24bLetOut Home Loan Interest Let-out */}
-                <div className="bg-emerald-50/20 border border-emerald-100 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+                <div className="pl-4 border-l-2 border-emerald-300 space-y-2.5 flex flex-col justify-between">
                   <div className="space-y-2">
                     <div className="space-y-1">
                       <div className="min-w-0">
-                        <h5 className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex flex-wrap items-center gap-1">
+                        <h5 className="text-xs font-semibold text-slate-700 tracking-wide flex flex-wrap items-center gap-1">
                           Let-Out Property (Sec 24b)
                           <ParamInfo text="Interest on home loan for Let-Out properties. Self-occupied home loan interest is disallowed in New Regime, but Let-Out property interest is 100% tax-deductible." />
                         </h5>
-                        <p className="text-[9px] text-slate-400 mt-0.5 font-medium">Rental property interest deductions</p>
+                        <p className="text-xs text-slate-400 mt-0.5 font-medium">Rental property interest deductions</p>
                       </div>
                       <div className="relative w-full mt-1.5">
-                        <span className="absolute left-1.5 top-0.5 text-slate-400 text-[10px] font-bold">₹</span>
+                        <span className="absolute left-1.5 top-0.5 text-slate-400 text-xs font-semibold">₹</span>
                         <input
                           type="text"
                           inputMode="numeric"
                           value={valSection24bLetOut || ''}
                           onChange={(e) => handleTextInputChange('section24bLetOut', LIMIT_24B_LETOUT, e.target.value)}
                           placeholder="0"
-                          className="w-full pl-4 pr-2 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-mono font-bold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                          className="w-full pl-4 pr-2 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 bg-white p-2 rounded-lg border border-emerald-200/50">
+                    <div className="space-y-1.5">
                       <input
                         type="range"
                         min="0"
@@ -1421,7 +1388,7 @@ export default function DeductionCard() {
                         onChange={(e) => handleSliderChange('section24bLetOut', LIMIT_24B_LETOUT, e.target.value)}
                         className="w-full accent-emerald-600 h-1 bg-slate-200 rounded appearance-none cursor-pointer"
                       />
-                      <div className="flex justify-between text-[8px] text-slate-400 font-mono font-semibold">
+                      <div className="flex justify-between text-xs text-slate-400 font-mono font-semibold">
                         <span>₹0</span>
                         <span>Limit: {formatINR(LIMIT_24B_LETOUT)}</span>
                       </div>
@@ -1432,14 +1399,14 @@ export default function DeductionCard() {
                     <button 
                       type="button"
                       onClick={() => setDeductionPreset('section24bLetOut', 0)}
-                      className="text-[8.5px] font-bold px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded text-slate-500 transition-colors cursor-pointer"
+                      className="text-xs font-semibold px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded text-slate-500 transition-colors cursor-pointer"
                     >
                       Reset
                     </button>
                     <button 
                       type="button"
                       onClick={() => setDeductionPreset('section24bLetOut', 150000)}
-                      className="text-[8.5px] font-bold px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded text-emerald-700 transition-colors flex items-center gap-0.5 cursor-pointer"
+                      className="text-xs font-semibold px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded text-emerald-700 transition-colors flex items-center gap-0.5 cursor-pointer"
                     >
                       ₹1.5L
                     </button>
@@ -1452,7 +1419,7 @@ export default function DeductionCard() {
       </div>
 
       {/* Exemption Optimizer Footer */}
-      <div className="border-t border-slate-100 pt-3 mt-4 flex items-center justify-between text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+      <div className="border-t border-slate-100 pt-3 mt-4 flex items-center justify-between text-xs text-slate-400 font-semibold ">
         <span>Filing Year: FY 2025-26</span>
       </div>
     </div>
