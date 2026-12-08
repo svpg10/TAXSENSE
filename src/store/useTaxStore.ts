@@ -112,7 +112,7 @@ const defaultConfirmedDeductions: ConfirmedDeductions = {
 const defaultChatHistory: ChatMessageItem[] = [
   {
     role: 'assistant',
-    content: `Namaste! Welcome to **TaxSense: The ITR Filing Copilot**. 🇮🇳 
+    content: `Namaste. I am the TaxSense assistant for AY 2026-27. 
       
 I am your interactive companion designed to help salaried individuals file their taxes easily for **Assessment Year 2026-27** (Financial Year 2025-26). 
 
@@ -120,9 +120,9 @@ We have upgraded our platform to route you through either **ITR-1 (Salaried Inco
 
 Here is how you can use me:
 1. **Interactive Calculators**: Adjust your salary, exemptions, and 80C/80D investments in the left panel to see real-time tax liabilities for both the **Old** and **New** tax regimes.
-2. **Form 16 Extraction**: Upload a Form 16 text document using the 📎 paperclip below, or click one of the **Sample Form 16** buttons (e.g. ₹8.5L or ₹14.8L) in the header to let Gemini analyze and extract your salary variables!
+2. **Form 16 Extraction**: Upload a Form 16 text document using the paperclip button below, or click one of the **Sample Form 16** buttons (e.g. ₹8.5L or ₹14.8L) in the header to let Gemini analyze and extract your salary variables!
 3. **Portfolio Sync / Statement Upload**: Sync your broker data or upload stock transactions. The moment Capital Gains are detected, we'll automatically upgrade your session to **ITR-2**.
-4. **Conversational Copilot**: Ask me questions about deductions, rent receipts, standard deductions, or request a step-by-step walkthrough of your tax liability.
+4. **Ask questions**: Ask me questions about deductions, rent receipts, standard deductions, or request a step-by-step walkthrough of your tax liability.
 
 I have preloaded a typical salaried profile to start. How can I help you save tax today?`
   }
@@ -205,8 +205,10 @@ export const useTaxStore = create<TaxStoreState>()(
         }),
 
       clearSession: () => {
-        // Clear from localStorage explicitly
-        localStorage.removeItem('taxsense_session_cache');
+        // Remove every TaxSense item from this browser (session, filing checklist, news cache)
+        for (const store of [localStorage, sessionStorage]) {
+          Object.keys(store).filter((k) => k.startsWith('taxsense_')).forEach((k) => store.removeItem(k));
+        }
         // Reset state
         set({
           incomeProfile: defaultIncomeProfile,
