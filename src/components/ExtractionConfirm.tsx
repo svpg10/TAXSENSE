@@ -149,7 +149,7 @@ export default function ExtractionConfirm({
     updateDeduction('80TTA', deduction80TTA > 0 ? deduction80TTA : Math.min(10000, otherIncome));
     updateDeduction('section24b', section24b);
 
-    // 3. Advance Step State to conversant copilot mode
+    // 3. Move on to the chat step
     setStep('CHAT_QA');
 
     // 4. Trigger parent callback to process UI actions and greeting
@@ -164,9 +164,9 @@ export default function ExtractionConfirm({
 
   if (isProcessing) {
     return (
-      <div id="extraction-loading-state" className="flex flex-col items-center justify-center p-12 bg-white border border-slate-200 rounded-2xl shadow-sm">
+      <div id="extraction-loading-state" className="flex flex-col items-center justify-center p-12 bg-white border border-slate-200 rounded-lg">
         <RefreshCw className="h-10 w-10 text-blue-600 animate-spin mb-4" />
-        <h3 className="text-lg font-bold text-slate-800 mb-2">Analyzing Form 16 Structure</h3>
+        <h3 className="text-lg font-semibold text-slate-800 mb-2">Analyzing Form 16 Structure</h3>
         <p className="text-sm text-slate-500 text-center max-w-sm font-medium leading-relaxed">
           Gemini is parsing the salary structure, standard deductions, Section 80C investments, and TDS details from your document...
         </p>
@@ -175,33 +175,33 @@ export default function ExtractionConfirm({
   }
 
   return (
-    <div id="extraction-confirm-card" className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md text-slate-800 animate-fade-in">
+    <div id="extraction-confirm-card" className="bg-white border border-slate-200 rounded-lg p-6 md:p-8 text-slate-800 animate-fade-in">
       {/* Header Info Block */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-100 pb-5 mb-6 gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
+          <div className="p-3 bg-blue-50 text-blue-600 rounded-md">
             <FileText className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Form 16 Extraction Verification</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Form 16 Extraction Verification</h3>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Verify values extracted by Gemini AI. Keep editing any fields to correct errors before starting.
+              Check the figures read from your Form 16. Keep editing any fields to correct errors before starting.
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3.5 py-1 bg-slate-100 text-slate-600 font-bold rounded-full">
+        <span className="text-xs font-mono px-3.5 py-1 bg-slate-100 text-slate-600 font-semibold rounded-full">
           AY {extractedData?.assessmentYear || '2026-27'}
         </span>
       </div>
 
       {/* Warning/Action Required Callout */}
       {hasCriticalWarning && (
-        <div className="mb-6 p-4 bg-amber-50 border border-amber-200/60 rounded-xl flex items-start gap-3 text-amber-800">
+        <div className="mb-6 p-4 bg-amber-50 border border-amber-200/60 rounded-md flex items-start gap-3 text-amber-800">
           <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
           <div className="space-y-1">
-            <h5 className="text-xs font-bold text-amber-900">Manual verification required</h5>
-            <p className="text-[11px] leading-relaxed">
-              Our Form 16 AI extractor identified some missing, unreadable, or zero fields in your document. Please verify and manually input your correct <strong>Gross Salary</strong> and <strong>TDS</strong> values in the highlighted fields below.
+            <h5 className="text-xs font-semibold text-amber-900">Manual verification required</h5>
+            <p className="text-xs leading-relaxed">
+              We found some missing, unreadable, or zero fields in your document. Please verify and manually input your correct <strong>Gross Salary</strong> and <strong>TDS</strong> values in the highlighted fields below.
             </p>
           </div>
         </div>
@@ -209,8 +209,8 @@ export default function ExtractionConfirm({
 
       {/* Main Form Rows */}
       <div className="space-y-5">
-        <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-1.5 mb-2">
-          AI Extracted Parameters vs Manual Corrections
+        <h4 className="text-xs font-semibold text-slate-400 border-b border-slate-100 pb-1.5 mb-2">
+          Read from Form 16, and your corrections
         </h4>
 
         {/* 1. Employer Name Row */}
@@ -218,17 +218,17 @@ export default function ExtractionConfirm({
           <div className="md:col-span-5 space-y-1">
             <div className="flex items-center gap-2">
               <Building className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">Employer Name</span>
+              <span className="text-xs font-semibold text-slate-700">Employer Name</span>
             </div>
-            <p className="text-[10px] leading-relaxed text-slate-400">Company name listed on your Form 16 Annexure</p>
+            <p className="text-xs leading-relaxed text-slate-400">Company name listed on your Form 16 Annexure</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">AI Extracted:</span>
+              <span className="text-xs font-semibold text-slate-400 ">Read from Form 16:</span>
               {extractedData?.employerName ? (
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
                   "{extractedData.employerName}"
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
                   Not detected
                 </span>
               )}
@@ -239,14 +239,14 @@ export default function ExtractionConfirm({
               type="text"
               value={employerName}
               onChange={(e) => setEmployerName(e.target.value)}
-              className={`w-full bg-slate-50 border rounded-xl py-2 px-3.5 text-sm text-slate-800 focus:outline-none focus:bg-white transition-all ${
-                isEmployerNameEmpty ? 'border-amber-400/50 bg-amber-50/10' : 'border-slate-200 focus:border-blue-500'
-              }`}
+              className={`w-full bg-slate-50 border rounded-md py-2 px-3.5 text-sm text-slate-800 focus:outline-none focus:bg-white transition-colors ${
+ isEmployerNameEmpty ? 'border-amber-400/50 bg-amber-50/10' : 'border-slate-200 focus:border-blue-500'
+ }`}
               placeholder="Enter employer company name"
             />
             {isEmployerNameEmpty && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50/40 border border-amber-100 px-2 py-0.5 rounded-md mt-1.5">
-                ⚠️ Action Required: Please fill manually
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50/40 border border-amber-100 px-2 py-0.5 rounded-md mt-1.5">
+                Not found in Form 16. Enter it manually
               </span>
             )}
           </div>
@@ -257,17 +257,17 @@ export default function ExtractionConfirm({
           <div className="md:col-span-5 space-y-1">
             <div className="flex items-center gap-2">
               <Coins className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">Gross Salary (Section 17)</span>
+              <span className="text-xs font-semibold text-slate-700">Gross Salary (Section 17)</span>
             </div>
-            <p className="text-[10px] leading-relaxed text-slate-400">Annual base pay inclusive of allowances and taxable perks</p>
+            <p className="text-xs leading-relaxed text-slate-400">Annual base pay inclusive of allowances and taxable perks</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">AI Extracted:</span>
+              <span className="text-xs font-semibold text-slate-400 ">Read from Form 16:</span>
               {extractedData?.grossSalary ? (
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
                   {formatINR(extractedData.grossSalary)}
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
                   Not detected
                 </span>
               )}
@@ -281,15 +281,15 @@ export default function ExtractionConfirm({
                 inputMode="numeric"
                 value={grossSalary || ''}
                 onChange={(e) => handleNumericStateChange(setGrossSalary, e.target.value)}
-                className={`w-full bg-slate-50 border rounded-xl py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-all ${
-                  isGrossSalaryEmpty ? 'border-amber-500/50 ring-1 ring-amber-500/10 bg-amber-50/10' : 'border-slate-200 focus:border-blue-500'
-                }`}
+                className={`w-full bg-slate-50 border rounded-md py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-colors ${
+ isGrossSalaryEmpty ? 'border-amber-500/50 ring-1 ring-amber-500/10 bg-amber-50/10' : 'border-slate-200 focus:border-blue-500'
+ }`}
                 placeholder="Enter annual gross salary"
               />
             </div>
             {isGrossSalaryEmpty && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md mt-1.5">
-                ⚠️ Action Required: Please fill manually
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md mt-1.5">
+                Not found in Form 16. Enter it manually
               </span>
             )}
           </div>
@@ -300,17 +300,17 @@ export default function ExtractionConfirm({
           <div className="md:col-span-5 space-y-1">
             <div className="flex items-center gap-2">
               <Receipt className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">TDS Deducted (Sec 192)</span>
+              <span className="text-xs font-semibold text-slate-700">TDS Deducted (Sec 192)</span>
             </div>
-            <p className="text-[10px] leading-relaxed text-slate-400">Total income tax deposited on your behalf by your employer</p>
+            <p className="text-xs leading-relaxed text-slate-400">Total income tax deposited on your behalf by your employer</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">AI Extracted:</span>
+              <span className="text-xs font-semibold text-slate-400 ">Read from Form 16:</span>
               {extractedData?.tdsDeducted ? (
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
                   {formatINR(extractedData.tdsDeducted)}
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
                   Not detected
                 </span>
               )}
@@ -324,15 +324,15 @@ export default function ExtractionConfirm({
                 inputMode="numeric"
                 value={tdsDeducted || ''}
                 onChange={(e) => handleNumericStateChange(setTdsDeducted, e.target.value)}
-                className={`w-full bg-slate-50 border rounded-xl py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-all ${
-                  isTdsDeductedEmpty ? 'border-amber-500/50 ring-1 ring-amber-500/10 bg-amber-50/10' : 'border-slate-200 focus:border-blue-500'
-                }`}
+                className={`w-full bg-slate-50 border rounded-md py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-colors ${
+ isTdsDeductedEmpty ? 'border-amber-500/50 ring-1 ring-amber-500/10 bg-amber-50/10' : 'border-slate-200 focus:border-blue-500'
+ }`}
                 placeholder="Enter tax deducted at source"
               />
             </div>
             {isTdsDeductedEmpty && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md mt-1.5">
-                ⚠️ Action Required: Please fill manually
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md mt-1.5">
+                Not found in Form 16. Enter it manually
               </span>
             )}
           </div>
@@ -343,17 +343,17 @@ export default function ExtractionConfirm({
           <div className="md:col-span-5 space-y-1">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">PF Contribution (80C Eligible)</span>
+              <span className="text-xs font-semibold text-slate-700">PF Contribution (80C Eligible)</span>
             </div>
-            <p className="text-[10px] leading-relaxed text-slate-400">Employee Provident Fund deducted from your base pay (annualized)</p>
+            <p className="text-xs leading-relaxed text-slate-400">Employee Provident Fund deducted from your base pay (annualized)</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">AI Extracted:</span>
+              <span className="text-xs font-semibold text-slate-400 ">Read from Form 16:</span>
               {extractedData?.deduction80C ? (
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
                   {formatINR(extractedData.deduction80C)}
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
                   Not detected
                 </span>
               )}
@@ -367,15 +367,15 @@ export default function ExtractionConfirm({
                 inputMode="numeric"
                 value={pfContribution || ''}
                 onChange={(e) => handleNumericStateChange(setPfContribution, e.target.value)}
-                className={`w-full bg-slate-50 border rounded-xl py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-all ${
-                  isPfContributionEmpty ? 'border-slate-200 focus:border-blue-500' : 'border-slate-200 focus:border-blue-500'
-                }`}
+                className={`w-full bg-slate-50 border rounded-md py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-colors ${
+ isPfContributionEmpty ? 'border-slate-200 focus:border-blue-500' : 'border-slate-200 focus:border-blue-500'
+ }`}
                 placeholder="Enter provident fund amount"
               />
             </div>
             {isPfContributionEmpty && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 bg-slate-50 border border-slate-150 px-2 py-0.5 rounded-md mt-1.5">
-                ⚠️ Action Required: Please fill manually
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-150 px-2 py-0.5 rounded-md mt-1.5">
+                Not found in Form 16. Enter it manually
               </span>
             )}
           </div>
@@ -386,17 +386,17 @@ export default function ExtractionConfirm({
           <div className="md:col-span-5 space-y-1">
             <div className="flex items-center gap-2">
               <Building className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">HRA Received (Section 10(13A))</span>
+              <span className="text-xs font-semibold text-slate-700">HRA Received (Section 10(13A))</span>
             </div>
-            <p className="text-[10px] leading-relaxed text-slate-400">House Rent Allowance component specified in salary breakdown</p>
+            <p className="text-xs leading-relaxed text-slate-400">House Rent Allowance component specified in salary breakdown</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">AI Extracted:</span>
+              <span className="text-xs font-semibold text-slate-400 ">Read from Form 16:</span>
               {extractedData?.hraExemption ? (
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 font-mono">
                   {formatINR(extractedData.hraExemption)}
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
                   Not detected
                 </span>
               )}
@@ -410,28 +410,28 @@ export default function ExtractionConfirm({
                 inputMode="numeric"
                 value={hraReceived || ''}
                 onChange={(e) => handleNumericStateChange(setHraReceived, e.target.value)}
-                className={`w-full bg-slate-50 border rounded-xl py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-all ${
-                  isHraReceivedEmpty ? 'border-slate-200 focus:border-blue-500' : 'border-slate-200 focus:border-blue-500'
-                }`}
+                className={`w-full bg-slate-50 border rounded-md py-2 pl-8 pr-3.5 text-sm text-slate-800 font-mono focus:outline-none focus:bg-white transition-colors ${
+ isHraReceivedEmpty ? 'border-slate-200 focus:border-blue-500' : 'border-slate-200 focus:border-blue-500'
+ }`}
                 placeholder="Enter HRA received from employer"
               />
             </div>
             {isHraReceivedEmpty && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 bg-slate-50 border border-slate-150 px-2 py-0.5 rounded-md mt-1.5">
-                ⚠️ Action Required: Please fill manually
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-150 px-2 py-0.5 rounded-md mt-1.5">
+                Not found in Form 16. Enter it manually
               </span>
             )}
           </div>
         </div>
 
         {/* Additional Optional Section for full control */}
-        <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-150 space-y-4">
-          <span className="text-[10px] font-black tracking-wider text-slate-400 uppercase">Secondary Adjustments</span>
+        <div className="bg-slate-50/50 p-4 rounded-md border border-slate-150 space-y-4">
+          <span className="text-xs font-semibold text-slate-400 ">Secondary Adjustments</span>
           <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Other Income</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Other Income</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -443,9 +443,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Deduction 80C</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Deduction 80C</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -457,9 +457,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Deduction 80D</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Deduction 80D</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -471,9 +471,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Basic Salary</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Basic Salary</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -485,9 +485,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">NPS (80CCD(1B))</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">NPS (80CCD(1B))</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -499,9 +499,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Edu Loan (80E)</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Edu Loan (80E)</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -513,9 +513,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Donations (80G)</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Donations (80G)</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -527,9 +527,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Savings Int (80TTA)</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Savings Int (80TTA)</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -541,9 +541,9 @@ export default function ExtractionConfirm({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">Home Loan Int (24b)</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Home Loan Int (24b)</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-slate-400 text-[11px] font-semibold">₹</span>
+                <span className="absolute left-3 top-2 text-slate-400 text-xs font-semibold">₹</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -559,43 +559,43 @@ export default function ExtractionConfirm({
       </div>
 
       {/* Live Mathematical Verification Preview */}
-      <div className="bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 shadow-md mt-6">
+      <div className="bg-slate-900 text-white rounded-lg p-5 border border-slate-800 mt-6">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp className="h-4.5 w-4.5 text-blue-400" />
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Live Mathematical Verification Snapshot</h4>
+          <h4 className="text-xs font-semibold text-slate-300">Live Mathematical Verification Snapshot</h4>
         </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Old Regime Card */}
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3.5 flex flex-col justify-between">
+          <div className="bg-slate-800/60 border border-slate-700/50 rounded-md p-3.5 flex flex-col justify-between">
             <div>
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Old Tax Regime</span>
-              <div className="text-base font-black text-white mt-1 font-mono">
+              <span className="text-xs font-semibold text-slate-400 ">Old Tax Regime</span>
+              <div className="text-base font-semibold text-white mt-1 font-mono">
                 {formatINR(netTaxableSalaryOld)}
               </div>
             </div>
-            <div className="text-[10px] text-slate-400 mt-2 border-t border-slate-700/40 pt-2 flex justify-between">
+            <div className="text-xs text-slate-400 mt-2 border-t border-slate-700/40 pt-2 flex justify-between">
               <span>Standard Deduction:</span>
               <span className="font-mono text-slate-300">-{formatINR(standardDeductionOld)}</span>
             </div>
           </div>
 
           {/* New Regime Card */}
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3.5 flex flex-col justify-between">
+          <div className="bg-slate-800/60 border border-slate-700/50 rounded-md p-3.5 flex flex-col justify-between">
             <div>
-              <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider">New Tax Regime</span>
-              <div className="text-base font-black text-blue-100 mt-1 font-mono">
+              <span className="text-xs font-semibold text-blue-400 ">New Tax Regime</span>
+              <div className="text-base font-semibold text-blue-100 mt-1 font-mono">
                 {formatINR(netTaxableSalaryNew)}
               </div>
             </div>
-            <div className="text-[10px] text-slate-400 mt-2 border-t border-slate-700/40 pt-2 flex justify-between">
+            <div className="text-xs text-slate-400 mt-2 border-t border-slate-700/40 pt-2 flex justify-between">
               <span>Standard Deduction:</span>
               <span className="font-mono text-blue-300">-{formatINR(standardDeductionNew)}</span>
             </div>
           </div>
         </div>
         
-        <p className="text-[10px] text-slate-500 mt-3 text-center leading-normal">
+        <p className="text-xs text-slate-500 mt-3 text-center leading-normal">
           Net Taxable Salary = Gross Salary - Standard Deduction. Adjusting the inputs above will immediately update these values.
         </p>
       </div>
@@ -606,7 +606,7 @@ export default function ExtractionConfirm({
           id="btn-cancel-extraction"
           onClick={onCancel}
           type="button"
-          className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-700 transition-colors text-center active:scale-98"
+          className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-700 transition-colors text-center"
         >
           Cancel
         </button>
@@ -614,10 +614,10 @@ export default function ExtractionConfirm({
           id="btn-confirm-extraction"
           onClick={handleApply}
           type="button"
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition-all active:scale-98"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
         >
           <CheckCircle2 className="h-4 w-4" />
-          <span>Confirm & Start Chat Copilot</span>
+          <span>Use these figures</span>
         </button>
       </div>
     </div>
