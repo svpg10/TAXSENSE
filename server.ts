@@ -5,32 +5,74 @@ import { GoogleGenAI, Type } from '@google/genai';
 import dotenv from 'dotenv';
 import multer from 'multer';
 import { PDFParse } from 'pdf-parse';
+import { sanitizeForm16, sanitizePortfolio, sanitizeChatTaxData, stripRemoteImages, parseOfficialNews, NEWS_FEED_URL, type NewsItem } from './serverValidation';
 
 dotenv.config();
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 }, // 10MB limit
+  fileFilter: (_req, file, cb) => cb(null, file.mimetype === 'application/pdf'),
 });
 
-// Shared Gemini initialization on the server (lazy).
-// Set User-Agent to 'aistudio-build' in httpOptions for telemetry.
+const isProd = process.env.NODE_ENV === 'production';
+
+// Scripts only from this site; Google Fonts for type; API calls only to this site.
+// Inline style attributes stay allowed (React, motion and charts set them).
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+// Every /api call spends the Gemini key, so cap calls per IP.
+// shortcut: in-memory, per process; move to a shared store (e.g. Redis) if you run several instances.
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 30;
+const hits = new Map<string, { count: number; reset: number }>();
+function rateLimit(req: any, res: any, next: any) {
+  const now = Date.now();
+  const key = req.ip || 'unknown';
+  const entry = hits.get(key);
+  if (!entry || entry.reset < now) {
+    if (hits.size > 10000) hits.clear();
+    hits.set(key, { count: 1, reset: now + RATE_WINDOW_MS });
+    return next();
+  }
+  if (++entry.count > RATE_MAX) {
+    res.set('Retry-After', String(Math.ceil((entry.reset - now) / 1000)));
+    return res.status(429).json({ error: 'Too many requests. Please wait a few minutes and try again.' });
+  }
+  next();
+}
+
+// Browsers send Origin on cross-site calls: only this site (and ALLOWED_ORIGINS) may call the API.
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+function sameOriginOnly(req: any, res: any, next: any) {
+  const origin = req.get('origin');
+  if (!origin) return next();
+  const self = `${req.protocol}://${req.get('host')}`;
+  if (origin === self || allowedOrigins.includes(origin)) return next();
+  res.status(403).json({ error: 'Requests from other websites are not allowed.' });
+}
+
+// Gemini client, created on first use so the server starts without a key.
 let aiClient: GoogleGenAI | null = null;
 
 function getAI(): GoogleGenAI {
   if (!aiClient) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      throw new Error('GEMINI_API_KEY environment variable is required but missing. Please set it in AI Studio settings.');
+      throw new Error('GEMINI_API_KEY environment variable is required but missing. Add it to your .env file.');
     }
-    aiClient = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
+    aiClient = new GoogleGenAI({ apiKey });
   }
   return aiClient;
 }
@@ -95,65 +137,58 @@ async function generateContentWithRetryAndFallback(params: {
   throw lastError || new Error('Failed to generate content after trying multiple fallback models.');
 }
 
-// In-memory cache for finance news
-let cachedNews: any[] | null = null;
+// Official news from the Income Tax portal's RSS feed, fetched by the server from one fixed URL
+// (no user input reaches the request) and cached for an hour. Stale items are served if the portal is down.
+let cachedNews: NewsItem[] = [];
 let lastNewsFetchTime = 0;
+let newsInFlight: Promise<void> | null = null;
 const CACHE_DURATION_MS = 3600000; // 1 hour
+const MAX_FEED_BYTES = 2 * 1024 * 1024;
 
-async function financeNewsHandler(req: any, res: any) {
-  try {
-    const now = Date.now();
-    if (cachedNews && (now - lastNewsFetchTime < CACHE_DURATION_MS)) {
-      console.log('Serving finance news from in-memory cache...');
-      res.json({ success: true, news: cachedNews });
-      return;
-    }
+async function refreshNews() {
+  const response = await fetch(NEWS_FEED_URL, {
+    signal: AbortSignal.timeout(8000),
+    headers: { 'User-Agent': 'TaxSense/1.0 (+news ticker)', Accept: 'application/rss+xml, application/xml' },
+  });
+  if (!response.ok) throw new Error(`Feed returned ${response.status}`);
+  if (Number(response.headers.get('content-length') || 0) > MAX_FEED_BYTES) throw new Error('Feed too large');
+  const xml = (await response.text()).slice(0, MAX_FEED_BYTES);
+  const items = parseOfficialNews(xml);
+  if (items.length === 0) throw new Error('Feed had no usable items');
+  cachedNews = items;
+  lastNewsFetchTime = Date.now();
+}
 
-    console.log('Generating latest finance news using Gemini...');
-    const response = await generateContentWithRetryAndFallback({
-      contents: `Generate 6 current, accurate Indian income tax and personal finance news items for FY 2025-26 / AY 2026-27. Each must be a single factual sentence under 120 characters. Topics should rotate between: tax saving tips, ITR deadlines, budget updates, deduction limits, capital gains rules, and TDS rules. Return ONLY a JSON array: [{ id: '1', category: 'TAX SAVING', text: '...', topic: '...' }]. Categories must be one of: TAX SAVING, BUDGET, MARKETS, HRA, SENIORS, SYSTEM, DEADLINE.`,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              id: { type: Type.STRING },
-              category: { type: Type.STRING, description: 'Must be one of: TAX SAVING, BUDGET, MARKETS, HRA, SENIORS, SYSTEM, DEADLINE' },
-              text: { type: Type.STRING, description: 'A single factual sentence under 120 characters' },
-              topic: { type: Type.STRING, description: 'Short keyword/topic suitable for searching' }
-            },
-            required: ['id', 'category', 'text', 'topic']
-          }
-        }
-      }
-    });
-
-    const responseText = response.text?.trim() || '[]';
-    const newsArray = JSON.parse(responseText);
-
-    if (Array.isArray(newsArray) && newsArray.length > 0) {
-      cachedNews = newsArray;
-      lastNewsFetchTime = now;
-      res.json({ success: true, news: newsArray });
-    } else {
-      throw new Error('Gemini returned an empty or invalid array.');
-    }
-  } catch (error) {
-    console.error('Error generating finance news, falling back to defaults:', error);
-    res.json({
-      success: false,
-      news: []
-    });
+async function financeNewsHandler(_req: any, res: any) {
+  if (Date.now() - lastNewsFetchTime >= CACHE_DURATION_MS) {
+    newsInFlight ??= refreshNews()
+      .catch((err) => console.warn('Official news feed unavailable:', err?.message || err))
+      .finally(() => { newsInFlight = null; });
+    await newsInFlight;
   }
+  res.set('Cache-Control', 'public, max-age=900');
+  res.json({ success: cachedNews.length > 0, news: cachedNews, source: 'https://www.incometax.gov.in/iec/foportal/latest-news' });
 }
 
 async function startServer() {
   const app = express();
   const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
-  app.use(express.json());
+  if (isProd) app.set('trust proxy', 1); // real client IP behind one hosting proxy, for rate limiting
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    });
+    // Production only: the Vite dev server injects inline scripts for hot reload.
+    if (isProd) res.set('Content-Security-Policy', CSP);
+    next();
+  });
+  app.use(express.json({ limit: '200kb' }));
+  app.use('/api', sameOriginOnly);
+  app.use(['/api/chat', '/api/extract', '/api/extract-pdf', '/api/parse-portfolio', '/api/finance-news'], rateLimit);
 
   // API: Health Check
   app.get('/api/health', (req, res) => {
@@ -167,7 +202,7 @@ async function startServer() {
   app.post('/api/extract-pdf', upload.single('file'), async (req: any, res: any) => {
     try {
       if (!req.file) {
-        res.status(400).json({ error: 'No file uploaded.' });
+        res.status(400).json({ error: 'Upload a PDF file (max 10 MB).' });
         return;
       }
 
@@ -211,13 +246,12 @@ async function startServer() {
   // API: Extract Portfolio Capital Gains Information
   app.post('/api/parse-portfolio', async (req, res) => {
     try {
-      const { text, filename } = req.body;
+      const { text } = req.body;
       if (!text || typeof text !== 'string') {
         res.status(400).json({ error: 'File content is required.' });
         return;
       }
 
-      console.log(`Parsing portfolio ledger via Gemini: ${filename || 'unknown'}`);
       const prompt = `You are an expert Indian tax assistant. We have a CSV/text capital gains statement of stock/mutual fund transactions.
 Analyze the following text content of the ledger and calculate the total Short-Term Capital Gains (STCG) and total Long-Term Capital Gains (LTCG).
 If there are individual transactions, sum them up. If there is a summary section (e.g. "STCG Total", "Realized LTCG", "Short Term", "Long Term"), use those values.
@@ -252,11 +286,11 @@ ${text.slice(0, 15000)}
       });
 
       const responseText = response.text?.trim() || '{}';
-      const result = JSON.parse(responseText);
+      const result = sanitizePortfolio(JSON.parse(responseText));
       res.json(result);
     } catch (err: any) {
       console.error('Gemini portfolio parsing failed:', err);
-      res.status(500).json({ error: err.message || 'Failed to parse ledger via Gemini.' });
+      res.status(500).json({ error: 'Could not read this statement. Check the file and try again.' });
     }
   });
 
@@ -266,6 +300,10 @@ ${text.slice(0, 15000)}
       const { text } = req.body;
       if (!text || typeof text !== 'string') {
         res.status(400).json({ error: 'Text content from Form 16 is required.' });
+        return;
+      }
+      if (text.length > 60000) {
+        res.status(413).json({ error: 'This text is too long. Paste only Part B of Form 16.' });
         return;
       }
 
@@ -319,19 +357,19 @@ ${text.slice(0, 15000)}
       });
 
       const jsonStr = response.text?.trim() || '{}';
-      const parsedData = JSON.parse(jsonStr);
+      const parsedData = sanitizeForm16(JSON.parse(jsonStr));
 
       res.json({ success: true, data: parsedData });
     } catch (error: any) {
       console.error('Error during extraction:', error);
-      res.status(500).json({ error: error.message || 'Failed to extract Form 16 data.' });
+      res.status(500).json({ error: 'Could not read this Form 16. Check the text and try again.' });
     }
   });
 
   // API: Conversational Agent Turns
   app.post('/api/chat', async (req, res) => {
     try {
-      const { messages, taxData, chatHistory, incomeProfile, confirmedDeductions } = req.body;
+      const { messages, taxData, chatHistory } = req.body;
       
       const resolvedMessages = messages || chatHistory;
       if (!resolvedMessages || !Array.isArray(resolvedMessages)) {
@@ -339,38 +377,15 @@ ${text.slice(0, 15000)}
         return;
       }
 
-      // Build a unified taxData object regardless of structure passed
-      const resolvedTaxData = taxData || {
-        ...incomeProfile,
-        hraExemption: confirmedDeductions?.['HRA exemption'] ?? confirmedDeductions?.hraExemption ?? 0,
-        deduction80C: confirmedDeductions?.['80C'] ?? 0,
-        deduction80CCD1B: confirmedDeductions?.['80CCD(1B)'] ?? 0,
-        deduction80CCD2: confirmedDeductions?.['80CCD(2)'] ?? 0,
-        deduction80D: confirmedDeductions?.['80D'] ?? 0,
-        deduction80DD: confirmedDeductions?.['80DD'] ?? 0,
-        deduction80U: confirmedDeductions?.['80U'] ?? 0,
-        deduction80DDB: confirmedDeductions?.['80DDB'] ?? 0,
-        deduction80E: confirmedDeductions?.['80E'] ?? 0,
-        deduction80EEA: confirmedDeductions?.['80EEA'] ?? 0,
-        deduction80G: confirmedDeductions?.['80G'] ?? 0,
-        deduction80GG: confirmedDeductions?.['80GG'] ?? 0,
-        deduction80TTA: confirmedDeductions?.['80TTA'] ?? 0,
-        deduction80TTB: confirmedDeductions?.['80TTB'] ?? 0,
-        section24b: confirmedDeductions?.section24b ?? 0,
-        stcg: incomeProfile?.stcg ?? 0,
-        ltcg: incomeProfile?.ltcg ?? 0,
-        grossSalary: incomeProfile?.grossSalary ?? 0,
-        otherIncome: incomeProfile?.otherIncome ?? 0,
-        tdsDeducted: incomeProfile?.tdsDeducted ?? 0,
-        formType: req.body.formType || incomeProfile?.formType || 'ITR-1'
-      };
+      // Figures go into the system prompt: numbers only, form type from a fixed list
+      const resolvedTaxData = sanitizeChatTaxData(taxData);
 
       // We append a custom instructions system prompt that incorporates user's actual figures!
       const stcg = Number(resolvedTaxData?.stcg) || 0;
       const ltcg = Number(resolvedTaxData?.ltcg) || 0;
       const calculatedFormType = (stcg > 0 || ltcg > 0) ? 'ITR-2' : (resolvedTaxData?.formType || 'ITR-1');
 
-      const systemInstruction = `You are TaxSense Copilot, an elite AI financial advisor specialized in Indian Income Tax filing for individuals for AY 2026-27.
+      const systemInstruction = `You are the TaxSense assistant. You help with Indian Income Tax filing for individuals for AY 2026-27.
       Your core mission is to help taxpayers understand old vs new tax regimes, optimize their deductions under Chapter VI-A, and route them correctly through ITR workflows:
       - **ITR-1 (Sahaj)**: For individuals with salary income, one house property, other sources (interest etc.), and total income up to ₹50 Lakhs.
       - **ITR-2**: Automatically upgraded when Capital Gains (short-term/long-term gains from stocks, mutual funds, crypto, or other investments) or multiple house properties are present.
@@ -422,11 +437,18 @@ ${text.slice(0, 15000)}
       - Recommend New vs Old based on their numbers. Present New Regime with ₹75,000 standard deduction + 80CCD(2), and contrast it with Old regime which allows standard 80C, 80D, HRA etc.
       - Keep responses friendly but professional. Maintain a high-trust, financial-grade tone. Do not use sales hype.`;
 
-      // Map messages array to Gemini contents parameter
-      const contents = resolvedMessages.map((msg: any) => ({
-        role: msg.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: msg.content }],
-      }));
+      // Map messages to Gemini contents: last 20 turns, text only, each capped
+      const contents = resolvedMessages
+        .filter((msg: any) => msg && typeof msg.content === 'string')
+        .slice(-20)
+        .map((msg: any) => ({
+          role: msg.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: msg.content.slice(0, 4000) }],
+        }));
+      if (contents.length === 0) {
+        res.status(400).json({ error: 'Conversation messages array is required.' });
+        return;
+      }
 
       // Generate conversational turn with automatic fallback/retry
       const response = await generateContentWithRetryAndFallback({
@@ -439,11 +461,11 @@ ${text.slice(0, 15000)}
 
       res.json({
         success: true,
-        reply: response.text || `I am here to help you file your ${calculatedFormType}. Please ask me any questions about your tax slabs, deductions, or capital gains!`,
+        reply: stripRemoteImages(response.text || '') || `I am here to help you file your ${calculatedFormType}. Please ask me any questions about your tax slabs, deductions, or capital gains!`,
       });
     } catch (error: any) {
       console.error('Error during chat:', error);
-      res.status(500).json({ error: error.message || 'Failed to process chat conversation.' });
+      res.status(500).json({ error: 'The assistant is unavailable right now. Please try again in a minute.' });
     }
   });
 
@@ -457,13 +479,15 @@ ${text.slice(0, 15000)}
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
+    // Single-page app with one route: anything else is a real 404 (the app shows its start screen).
     app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      res.status(req.path === '/' ? 200 : 404).sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`TaxSense server running on http://0.0.0.0:${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
+  const HOST = process.env.HOST || (isProd ? '0.0.0.0' : '127.0.0.1');
+  app.listen(PORT, HOST, () => {
+    console.log(`TaxSense server running on http://${HOST}:${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
   });
 }
 
